@@ -1,0 +1,750 @@
+const fs = require('fs');
+const path = require('path');
+const { SITE, PLATFORMS } = require('./platforms');
+
+const DIST = path.join(__dirname, 'dist');
+const ASSETS = __dirname;
+
+function ensureDir(dir) {
+  fs.mkdirSync(dir, { recursive: true });
+}
+
+function writeOut(relPath, content) {
+  const full = path.join(DIST, relPath);
+  ensureDir(path.dirname(full));
+  fs.writeFileSync(full, content, 'utf8');
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="16" fill="#0b0e14"/>
+  <path d="M22 38a8 8 0 1 1 8-8h4a8 8 0 1 1-8 8" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/>
+  <circle cx="44" cy="24" r="4.5" fill="#7b4bff"/>
+</svg>`;
+
+const QUICK_FEE_SUMMARY = {
+  tiktok: '6.0% referral · $0 listing',
+  etsy: '6.5% + 3% + $0.45 total',
+  ebay: '13.6% + $0.40 per order',
+  depop: '0% sell · 3.3% + $0.45',
+  whatnot: '8% + 2.9% + $0.30',
+  paypal: '2.99% + $0.49 US goods',
+  poshmark: '$2.95 (<$15) · 20% ($15+)',
+  mercari: '10% flat · $0 processing',
+  vinted: '0% seller fee · keep 100%',
+  shopify: '2.9% + $0.30 Basic online',
+};
+
+const PLATFORM_LOGOS = {
+  tiktok: {
+    bg: '#0b0e14',
+    svg: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true">
+      <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z" fill="#ffffff"/>
+    </svg>`,
+  },
+  etsy: {
+    bg: '#f1641e',
+    svg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+      <path d="M9.16 5.6c0-.32.04-.5.52-.5h4.34c1.38 0 2.02.42 2.4 2.1l.22.92h.74l.14-3.74s-1.26.18-2.02.18H7.2l-1.94-.08v.78l.92.18c.64.14.8.32.84 1.02 0 0 .06 2.1.06 5.54 0 3.44-.06 5.52-.06 5.52-.04.64-.2.88-.84 1.02l-.92.18v.78l1.94-.08h7.8c1.1 0 2.6.08 2.6.08l.46-3.92h-.74l-.5 1.18c-.54 1.24-1.32 1.68-2.66 1.68H10.5c-.96 0-1.34-.38-1.34-1.28v-4.6h3.22c1.16 0 1.48.46 1.64 1.46l.16.92h.78l-.08-3.08.08-3.08h-.78l-.16.92c-.16 1-.48 1.44-1.64 1.44H9.16V5.6z" fill="#ffffff"/>
+    </svg>`,
+  },
+  ebay: {
+    bg: '#ffffff',
+    border: '1px solid rgba(11,14,20,0.1)',
+    svg: `<svg viewBox="0 0 64 26" width="42" height="18" aria-hidden="true">
+      <text x="2" y="20" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="21" letter-spacing="-1">
+        <tspan fill="#e53238">e</tspan><tspan fill="#0064d2">b</tspan><tspan fill="#f5af02">a</tspan><tspan fill="#86b817">y</tspan>
+      </text>
+    </svg>`,
+  },
+  depop: {
+    bg: '#ff2300',
+    svg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+      <path d="M14.2 3v6.2c-.8-.9-2-1.4-3.4-1.4-3.2 0-5.6 2.6-5.6 6.2 0 3.7 2.4 6.2 5.6 6.2 1.5 0 2.7-.6 3.5-1.6V20H18V3h-3.8zm-2.6 13.7c-1.5 0-2.6-1.1-2.6-2.7s1.1-2.7 2.6-2.7 2.6 1.1 2.6 2.7-1.1 2.7-2.6 2.7z" fill="#ffffff"/>
+    </svg>`,
+  },
+  whatnot: {
+    bg: '#facc15',
+    svg: `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true">
+      <path d="M3.2 6.5h3.1l2.2 8.2 2.4-8.2h2.2l2.4 8.2 2.2-8.2h3.1L17.4 18h-2.9l-2.5-7.7L9.5 18H6.6L3.2 6.5z" fill="#0b0e14"/>
+    </svg>`,
+  },
+  paypal: {
+    bg: '#003087',
+    svg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+      <path d="M18.6 7.4c-.4 2.4-2.1 4.1-5.1 4.1h-1.6l-.9 5.5H8.3l1.9-11.8h4.9c2.2 0 3.8.7 3.5 2.2z" fill="#ffffff"/>
+      <path d="M20.2 10.1c-.4 2.2-2 3.8-4.7 3.8h-1.3l-.8 4.9h-2.5l1.1-6.8h2.2c2.8 0 4.8-1.4 5.4-3.9.4.5.7 1.2.6 2z" fill="#009cde"/>
+    </svg>`,
+  },
+  poshmark: {
+    bg: '#7f0353',
+    svg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+      <path d="M7.5 4.5h5.2c3.1 0 5.3 1.9 5.3 4.8s-2.2 4.8-5.3 4.8h-2.1v5.4H7.5V4.5zm3.1 6.9h1.9c1.4 0 2.3-.8 2.3-2.1s-.9-2.1-2.3-2.1h-1.9v4.2z" fill="#ffffff"/>
+    </svg>`,
+  },
+  mercari: {
+    bg: '#4f46e5',
+    svg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+      <path d="M4.5 18.5V5.5h3.2l4.3 6.8 4.3-6.8h3.2v13h-3.1v-7.7l-3.6 5.6h-1.6l-3.6-5.6v7.7H4.5z" fill="#ffffff"/>
+    </svg>`,
+  },
+  vinted: {
+    bg: '#09b1ba',
+    svg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+      <path d="M5.2 5.5h3.5l3.3 9.7 3.3-9.7h3.5l-5.3 13.5h-3L5.2 5.5z" fill="#ffffff"/>
+    </svg>`,
+  },
+  shopify: {
+    bg: '#5e8e3e',
+    svg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+      <path d="M17.8 6.4c-.1-.2-.3-.3-.5-.3h-1.9c-.3-1.5-1.3-2.6-2.8-2.6-.1 0-.3 0-.4.1-.4-.5-1-.8-1.6-.8-2 0-3 2.5-3.3 3.7l-1.9.6c-.4.1-.4.2-.5.6L3.5 18.6l11.2 2.1 5.8-1.3L17.8 6.4zM12.7 6.1l-2.6.8c.3-1.1 1-2.2 2.1-2.4.3.4.5 1 .5 1.6z" fill="#ffffff"/>
+    </svg>`,
+  },
+};
+
+function renderArcGaugeSvg(prefix) {
+  return `
+    <svg viewBox="0 0 280 218" aria-hidden="true">
+      <g transform="translate(140, 134) rotate(150)">
+        <circle r="112" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="15" stroke-dasharray="469.14 800" stroke-linecap="round"/>
+        <circle id="${prefix}-arc-1" r="112" fill="none" stroke="#f2542d" stroke-width="15" stroke-linecap="round"/>
+        <circle id="${prefix}-arc-2" r="112" fill="none" stroke="#fbbf24" stroke-width="15" stroke-linecap="round"/>
+        <circle id="${prefix}-arc-3" r="112" fill="none" stroke="#7b4bff" stroke-width="15" stroke-linecap="round"/>
+      </g>
+    </svg>`;
+}
+
+function renderLayout({ title, description, canonicalPath, activeSlug, jsonLd, bodyHtml }) {
+  const canonical = `${SITE.domain}${canonicalPath}`;
+  const navItems = [
+    `<a href="/" class="${activeSlug === '' ? 'active' : ''}">Dashboard</a>`,
+    ...PLATFORMS.map(
+      (p) =>
+        `<a href="/${p.slug}/" class="${activeSlug === p.slug ? 'active' : ''}">${escapeHtml(p.shortName)}</a>`
+    ),
+  ].join('');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(title)}</title>
+  <meta name="description" content="${escapeHtml(description)}" />
+  <link rel="canonical" href="${escapeHtml(canonical)}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="${escapeHtml(title)}" />
+  <meta property="og:description" content="${escapeHtml(description)}" />
+  <meta property="og:url" content="${escapeHtml(canonical)}" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <!-- Google AdSense: paste your script tag here once approved
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+  -->
+  ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark"><img src="/favicon.svg" alt="${escapeHtml(SITE.name)}" width="24" height="24" /></span>
+        <span>${escapeHtml(SITE.name)}</span>
+      </a>
+      <nav class="nav-pills" aria-label="Calculators">
+        ${navItems}
+      </nav>
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle dark mode">🌙 Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    ${bodyHtml}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© ${SITE.year} ${escapeHtml(SITE.name)}. Free browser-based seller fee calculator suite.</div>
+      <div class="footer-links">
+        <a href="/about/">About</a>
+        <a href="/privacy/">Privacy Policy</a>
+        <a href="/contact/">Contact</a>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/calc.js"></script>
+</body>
+</html>`;
+}
+
+function buildHomePage() {
+  const cards = PLATFORMS.map(
+    (p) => {
+      const logo = PLATFORM_LOGOS[p.id] || { bg: p.color, svg: p.shortName.slice(0, 2) };
+      const borderStyle = logo.border ? `;border:${logo.border}` : '';
+      return `
+      <a class="platform-card" href="/${p.slug}/" style="--card-accent:${p.color}">
+        <div>
+          <div class="platform-card-top">
+            <span class="platform-id-wrap">
+              <span class="platform-monogram" style="background:${logo.bg}${borderStyle}">${logo.svg}</span>
+              <div>
+                <div class="platform-title">${escapeHtml(p.shortName)}</div>
+                <div class="platform-sub-rate">${escapeHtml(QUICK_FEE_SUMMARY[p.id] || '')}</div>
+              </div>
+            </span>
+            <span class="pill-mini">${escapeHtml(p.badge)}</span>
+          </div>
+          <p>${escapeHtml(p.subtitle)}</p>
+        </div>
+        <div class="platform-card-foot">
+          <div class="live-card-profit">
+            <small>Est. Net Profit (from order above)</small>
+            <strong id="card-live-${p.id}">$0.00</strong>
+          </div>
+          <span class="open-pill">Calculate →</span>
+        </div>
+      </a>`;
+    }
+  ).join('');
+
+  const bodyHtml = `
+    <div class="dash-top">
+      <h1>Seller Profit Dashboard</h1>
+      <a href="/tiktok-shop-fee-calculator/" class="cta-black">+ New calculation</a>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="chip-group">
+        <button type="button" class="soft-chip home-preset" data-price="24.99" data-cost="7">$24.99 Order</button>
+        <button type="button" class="soft-chip home-preset active" data-price="49.99" data-cost="15">$49.99 Order</button>
+        <button type="button" class="soft-chip home-preset" data-price="99.00" data-cost="32">$99.00 Order</button>
+        <button type="button" class="soft-chip home-preset" data-price="199.00" data-cost="65">$199.00 Order</button>
+      </div>
+      <span class="toolbar-hint">2026 Verified Fee Rates · 100% Local</span>
+    </div>
+
+    <!-- Dribbble-style 3-Column Asymmetric Bento Hero -->
+    <section class="bento-hero" aria-label="Live Profit Overview">
+      <!-- Left Tall Card -->
+      <div class="bento-card bento-accounts">
+        <div>
+          <div class="bento-card-head">
+            <h2 class="bento-card-title">Order simulator</h2>
+            <span class="pill-mini">Live sync</span>
+          </div>
+
+          <div class="virtual-card-wrap">
+            <div class="vcard-purple">
+              <div class="vcard-circles"><span></span><span></span></div>
+              <div style="font-size:11px;font-weight:700;opacity:.9" id="vcard-best-name">PayPal</div>
+            </div>
+            <div class="vcard-glass">
+              <div class="vcard-top">
+                <span>BEST NET</span>
+                <span>2026</span>
+              </div>
+              <div class="vcard-big" id="vcard-profit">$28.01</div>
+              <div class="vcard-foot">
+                <span id="vcard-price">Sale $49.99</span>
+                <span>0% server</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="account-rows">
+            <div class="account-input-row">
+              <label for="home-price">Item sale price</label>
+              <div class="account-input-box"><span>$</span><input id="home-price" type="number" step="1" min="0" value="49.99" /></div>
+            </div>
+            <div class="account-input-row">
+              <label for="home-cost">Product cost (COGS)</label>
+              <div class="account-input-box"><span>$</span><input id="home-cost" type="number" step="1" min="0" value="15" /></div>
+            </div>
+            <div class="account-input-row">
+              <label for="home-ship">Shipping cost</label>
+              <div class="account-input-box"><span>$</span><input id="home-ship" type="number" step="0.5" min="0" value="5" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="account-summary-line">
+          <span>Best take-home</span>
+          <span class="num" id="home-gross-out">$28.01</span>
+        </div>
+      </div>
+
+      <!-- Middle Top Card -->
+      <div class="bento-card">
+        <div class="bento-card-head">
+          <h2 class="bento-card-title">Profit comparison</h2>
+          <span class="pill-mini">Top vs Low</span>
+        </div>
+        <div class="big-metric-row">
+          <div class="big-metric"><span class="currency">$</span><span id="bento-best-val">28.01</span></div>
+          <div class="big-metric-desc">Highest net<br/>per order</div>
+        </div>
+        <div class="bar-columns">
+          <div class="bar-col">
+            <span class="bar-col-val" id="col-val-0">$28.01</span>
+            <div class="bar-col-fill dark" id="col-bar-0" style="height:74px"></div>
+            <span class="bar-col-lbl" id="col-lbl-0">PayPal</span>
+          </div>
+          <div class="bar-col">
+            <span class="bar-col-val" id="col-val-1">$26.99</span>
+            <div class="bar-col-fill violet" id="col-bar-1" style="height:68px"></div>
+            <span class="bar-col-lbl" id="col-lbl-1">TikTok</span>
+          </div>
+          <div class="bar-col">
+            <span class="bar-col-val" id="col-val-2">$22.79</span>
+            <div class="bar-col-fill hatch" id="col-bar-2" style="height:54px"></div>
+            <span class="bar-col-lbl" id="col-lbl-2">eBay</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Top Card: 240° Open Arc Gauge -->
+      <div class="bento-card gauge-card">
+        <div class="gauge-wrap">
+          ${renderArcGaugeSvg('home')}
+          <div class="gauge-center">
+            <div class="gauge-val"><span class="currency">$</span><span id="home-gauge-val">28.01</span></div>
+            <div class="gauge-sub">Net available</div>
+          </div>
+        </div>
+        <div class="gauge-legend">
+          <span class="legend-dot"><span class="dot" style="background:#f2542d"></span>Profit</span>
+          <span class="legend-dot"><span class="dot" style="background:#fbbf24"></span>Fees</span>
+          <span class="legend-dot"><span class="dot" style="background:#7b4bff"></span>Costs</span>
+        </div>
+      </div>
+
+      <!-- Middle Bottom Card: Average Margin + Smooth Violet Curve -->
+      <div class="bento-card spark-card">
+        <div class="bento-card-head">
+          <h2 class="bento-card-title">Avg. margin</h2>
+          <span class="pill-mini">10 platforms</span>
+        </div>
+        <div class="spark-body">
+          <div>
+            <div class="spark-num" id="home-avg-margin">51.2%</div>
+            <span class="trend-pill" id="home-avg-badge">↑ Best 56.0%</span>
+          </div>
+          <svg class="spark-svg" viewBox="0 0 140 76" aria-hidden="true">
+            <path d="M4 66 C 36 66, 56 54, 78 36 S 112 14, 136 10" fill="none" stroke="#7b4bff" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="80" cy="34" r="4.5" fill="#7b4bff" stroke="#fff" stroke-width="2"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Right Bottom Card: Signature Electric Violet Card -->
+      <div class="bento-card spark-card violet-card">
+        <div class="bento-card-head">
+          <h2 class="bento-card-title">Fee spread saved</h2>
+          <span class="pill-mini" id="home-violet-desc">PayPal vs eBay</span>
+        </div>
+        <div class="spark-body">
+          <div>
+            <div class="spark-num" id="home-violet-save">$5.22</div>
+            <span class="trend-pill">Per order saved</span>
+          </div>
+          <svg class="spark-svg" viewBox="0 0 140 76" aria-hidden="true">
+            <path d="M4 64 C 38 62, 58 52, 82 38 S 116 18, 136 14" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.92"/>
+            <circle cx="82" cy="38" r="4.5" fill="#ffffff"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full-Width Visual Banner -->
+    <section class="promo-banner" aria-label="2026 Marketplace Fee Intelligence">
+      <img class="promo-banner-img" src="/assets/banner.jpg" alt="Modern fintech profit dashboard visual" />
+      <div class="promo-banner-scrim"></div>
+      <div class="promo-banner-content">
+        <span class="promo-kicker">✦ 2026 Seller Profit Engine</span>
+        <h2>Stop guessing marketplace fees. Price every item for real profit.</h2>
+        <p>Instant fee breakdowns, reverse target-profit pricing, and zero server tracking across 6 top US &amp; global marketplaces.</p>
+        <div class="promo-stats">
+          <div class="promo-stat"><strong>10</strong><span>Platforms</span></div>
+          <div class="promo-stat"><strong>100%</strong><span>Free &amp; Local</span></div>
+          <div class="promo-stat"><strong>0.1s</strong><span>Live Math</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2>Marketplace Calculators</h2>
+      <span>10 full-featured 2026 fee calculators with reverse target pricing</span>
+    </div>
+
+    <section class="platform-grid" aria-label="Available Calculators">
+      ${cards}
+    </section>
+
+    <section class="content-section">
+      <h2>Quick ${SITE.year} Marketplace Fee Comparison</h2>
+      <div style="overflow-x:auto">
+        <table class="fee-table">
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>Standard Selling / Referral Fee</th>
+              <th>Payment Processing</th>
+              <th>Listing Fee</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="/tiktok-shop-fee-calculator/"><strong>TikTok Shop (US)</strong></a></td><td>6.0%</td><td>Included</td><td>$0.00</td></tr>
+            <tr><td><a href="/etsy-fee-calculator/"><strong>Etsy (US)</strong></a></td><td>6.5%</td><td>3.0% + $0.25</td><td>$0.20</td></tr>
+            <tr><td><a href="/ebay-fee-calculator/"><strong>eBay (Most Categories)</strong></a></td><td>13.6%</td><td>Included + $0.40/order</td><td>$0.00 (250/mo)</td></tr>
+            <tr><td><a href="/depop-fee-calculator/"><strong>Depop (US / UK)</strong></a></td><td>0%</td><td>3.3% + $0.45</td><td>$0.00</td></tr>
+            <tr><td><a href="/whatnot-fee-calculator/"><strong>Whatnot</strong></a></td><td>8.0% (4% Coins)</td><td>2.9% + $0.30</td><td>$0.00</td></tr>
+            <tr><td><a href="/paypal-fee-calculator/"><strong>PayPal (US Goods)</strong></a></td><td>—</td><td>2.99% + $0.49</td><td>$0.00</td></tr>
+            <tr><td><a href="/poshmark-fee-calculator/"><strong>Poshmark (US)</strong></a></td><td>20% ($2.95 &lt;$15)</td><td>Included</td><td>$0.00</td></tr>
+            <tr><td><a href="/mercari-fee-calculator/"><strong>Mercari (US)</strong></a></td><td>10.0%</td><td>Included</td><td>$0.00</td></tr>
+            <tr><td><a href="/vinted-fee-calculator/"><strong>Vinted</strong></a></td><td>0%</td><td>$0.00</td><td>$0.00</td></tr>
+            <tr><td><a href="/shopify-fee-calculator/"><strong>Shopify (Basic)</strong></a></td><td>0%</td><td>2.9% + $0.30</td><td>Plan</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    url: SITE.domain,
+    description: SITE.description,
+  };
+
+  writeOut(
+    'index.html',
+    renderLayout({
+      title: `${SITE.name} — Free ${SITE.year} Seller Fee & Profit Calculators`,
+      description: SITE.description,
+      canonicalPath: '/',
+      activeSlug: '',
+      jsonLd,
+      bodyHtml,
+    })
+  );
+}
+
+function buildPlatformPage(p) {
+  const categoryOptions = p.categories
+    .map(
+      (c) =>
+        `<option value="${escapeHtml(c.id)}" ${c.id === p.defaults.category ? 'selected' : ''}>${escapeHtml(c.label)}</option>`
+    )
+    .join('');
+
+  const feeTableRows = p.feeRows
+    .map(([k, v]) => `<tr><td><strong>${escapeHtml(k)}</strong></td><td>${escapeHtml(v)}</td></tr>`)
+    .join('');
+
+  const faqHtml = p.faqs
+    .map(
+      (f, idx) => `
+      <details class="faq-item" ${idx === 0 ? 'open' : ''}>
+        <summary>${escapeHtml(f.q)}</summary>
+        <p>${escapeHtml(f.a)}</p>
+      </details>`
+    )
+    .join('');
+
+  const related = PLATFORMS.filter((other) => other.slug !== p.slug)
+    .map(
+      (other) =>
+        `<a class="related-pill" href="/${other.slug}/">${escapeHtml(other.shortName)} Fee Calculator</a>`
+    )
+    .join('');
+
+  const bodyHtml = `
+    <div class="dash-top">
+      <h1>${escapeHtml(p.h1)}</h1>
+      <a href="/" class="cta-black">← Compare all 10</a>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="chip-group">
+        <button type="button" class="soft-chip preset-chip" data-price="19.99">$19.99</button>
+        <button type="button" class="soft-chip preset-chip" data-price="34.99">$34.99</button>
+        <button type="button" class="soft-chip preset-chip" data-price="59.99">$59.99</button>
+        <button type="button" class="soft-chip preset-chip" data-price="99.99">$99.99</button>
+      </div>
+      <span class="toolbar-hint">${escapeHtml(p.shortName)} · ${SITE.year} Verified Rates</span>
+    </div>
+
+    <section class="calc-layout">
+      <div class="bento-card">
+        <div class="bento-card-head">
+          <h2 class="bento-card-title">Order &amp; Cost Inputs</h2>
+          <span class="pill-mini">${escapeHtml(p.badge)}</span>
+        </div>
+
+        <div class="field">
+          <label for="category">Fee Tier / Category</label>
+          <select id="category">${categoryOptions}</select>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="sale-price">${p.id === 'paypal' ? 'Payment Amount' : 'Item Sale Price'}</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="sale-price" type="number" step="0.01" min="0" value="${p.defaults.salePrice}" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="shipping-charged">Shipping Charged</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="shipping-charged" type="number" step="0.01" min="0" value="${p.defaults.shippingCharged}" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="item-cost">Item Cost (COGS)</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="item-cost" type="number" step="0.01" min="0" value="${p.defaults.itemCost}" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="shipping-cost">Your Shipping Cost</label>
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="shipping-cost" type="number" step="0.01" min="0" value="${p.defaults.shippingCost}" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="extra-percent">${escapeHtml(p.defaults.extraLabel)}</label>
+          <div class="input-wrap">
+            <input id="extra-percent" type="number" step="0.1" min="0" max="100" value="${p.defaults.extraPercent}" />
+            <span class="input-suffix">%</span>
+          </div>
+          <small>${escapeHtml(p.defaults.extraHelp)}</small>
+        </div>
+      </div>
+
+      <div class="bento-card">
+        <div class="gauge-wrap">
+          ${renderArcGaugeSvg('calc')}
+          <div class="gauge-center">
+            <div class="gauge-val"><span class="currency">$</span><span id="calc-gauge-val">0.00</span></div>
+            <div class="gauge-sub">Net profit</div>
+          </div>
+        </div>
+
+        <div class="gauge-legend">
+          <span class="legend-dot"><span class="dot" style="background:#f2542d"></span>Profit</span>
+          <span class="legend-dot"><span class="dot" style="background:#fbbf24"></span>Fees</span>
+          <span class="legend-dot"><span class="dot" style="background:#7b4bff"></span>Costs</span>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="kpi-title">Total Fees</div>
+            <div id="kpi-fees" class="kpi-num">$0.00</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-title">Margin</div>
+            <div id="kpi-margin" class="kpi-num">0%</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-title">ROI</div>
+            <div id="kpi-roi" class="kpi-num">—</div>
+          </div>
+        </div>
+
+        <ul id="breakdown-list" class="breakdown-list"></ul>
+
+        <div class="reverse-box">
+          <h3>Reverse Target Profit Solver</h3>
+          <div class="reverse-row">
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="target-profit" type="number" step="1" min="0" value="15" aria-label="Target Net Profit" />
+            </div>
+            <span id="reverse-result" class="reverse-result"></span>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" id="copy-summary-btn" class="btn btn-primary">Copy Breakdown</button>
+          <button type="button" id="reset-btn" class="btn">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <h2>${escapeHtml(p.shortName)} ${SITE.year} Fee Schedule Overview</h2>
+      <table class="fee-table">
+        <thead>
+          <tr><th>Fee Type</th><th>${SITE.year} Rate</th></tr>
+        </thead>
+        <tbody>${feeTableRows}</tbody>
+      </table>
+    </section>
+
+    <section class="content-section">
+      <h2>Frequently Asked Questions</h2>
+      ${faqHtml}
+    </section>
+
+    <section class="content-section">
+      <h2>More Free Seller Calculators</h2>
+      <div class="related-links">${related}</div>
+    </section>
+
+    <script id="platform-config" type="application/json">${JSON.stringify(p)}</script>`;
+
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: p.h1,
+      url: `${SITE.domain}/${p.slug}/`,
+      applicationCategory: 'FinanceApplication',
+      operatingSystem: 'All',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: p.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+  ];
+
+  writeOut(
+    `${p.slug}/index.html`,
+    renderLayout({
+      title: `${p.title} | ${SITE.name}`,
+      description: p.metaDescription,
+      canonicalPath: `/${p.slug}/`,
+      activeSlug: p.slug,
+      jsonLd,
+      bodyHtml,
+    })
+  );
+}
+
+function buildStaticPages() {
+  writeOut(
+    'about/index.html',
+    renderLayout({
+      title: `About ${SITE.name}`,
+      description: `Learn about ${SITE.name}, a free browser-based e-commerce fee and profit calculator suite.`,
+      canonicalPath: '/about/',
+      activeSlug: 'about',
+      bodyHtml: `
+        <section class="content-section">
+          <h1>About ${escapeHtml(SITE.name)}</h1>
+          <p>${escapeHtml(SITE.name)} is a free, fast, mobile-friendly suite of seller fee and profit margin calculators built for online sellers, resellers, and freelancers.</p>
+          <p>All calculations run 100% locally in your browser—we never collect or store your product pricing, costs, or sales figures. Fee schedules are reviewed regularly to reflect current ${SITE.year} marketplace policies.</p>
+        </section>`,
+    })
+  );
+
+  writeOut(
+    'privacy/index.html',
+    renderLayout({
+      title: `Privacy Policy | ${SITE.name}`,
+      description: `Privacy Policy for ${SITE.name}.`,
+      canonicalPath: '/privacy/',
+      activeSlug: 'privacy',
+      bodyHtml: `
+        <section class="content-section">
+          <h1>Privacy Policy</h1>
+          <p>Last updated: ${SITE.year}</p>
+          <p><strong>Local Processing:</strong> All fee and profit calculations on ${escapeHtml(SITE.name)} execute entirely inside your web browser.</p>
+          <p><strong>Cookies &amp; Advertising:</strong> Third-party vendors, including Google, may use cookies to serve ads. You may opt out via <a href="https://www.google.com/settings/ads" rel="noopener noreferrer" target="_blank">Google Ads Settings</a>.</p>
+        </section>`,
+    })
+  );
+
+  writeOut(
+    'contact/index.html',
+    renderLayout({
+      title: `Contact | ${SITE.name}`,
+      description: `Contact ${SITE.name}.`,
+      canonicalPath: '/contact/',
+      activeSlug: 'contact',
+      bodyHtml: `
+        <section class="content-section">
+          <h1>Contact Us</h1>
+          <p>Spotted a marketplace fee change or want a new platform added? Email us at <strong>hello@yourdomain.com</strong>.</p>
+        </section>`,
+    })
+  );
+}
+
+function buildSeoFiles() {
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = [
+    { loc: `${SITE.domain}/`, priority: '1.0' },
+    ...PLATFORMS.map((p) => ({ loc: `${SITE.domain}/${p.slug}/`, priority: '0.9' })),
+    { loc: `${SITE.domain}/about/`, priority: '0.4' },
+    { loc: `${SITE.domain}/privacy/`, priority: '0.3' },
+    { loc: `${SITE.domain}/contact/`, priority: '0.3' },
+  ];
+
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls
+  .map(
+    (u) => `  <url>
+    <loc>${u.loc}</loc>
+    <lastmod>${today}</lastmod>
+    <priority>${u.priority}</priority>
+  </url>`
+  )
+  .join('\n')}
+</urlset>
+`;
+
+  const robots = `User-agent: *
+Allow: /
+
+Sitemap: ${SITE.domain}/sitemap.xml
+`;
+
+  writeOut('sitemap.xml', sitemap);
+  writeOut('robots.txt', robots);
+  writeOut('favicon.svg', FAVICON_SVG);
+}
+
+function copyAssets() {
+  ensureDir(path.join(DIST, 'assets'));
+  for (const file of ['styles.css', 'calc.js', 'banner.jpg']) {
+    fs.copyFileSync(path.join(ASSETS, file), path.join(DIST, 'assets', file));
+  }
+}
+
+fs.rmSync(DIST, { recursive: true, force: true });
+ensureDir(DIST);
+copyAssets();
+buildHomePage();
+PLATFORMS.forEach(buildPlatformPage);
+buildStaticPages();
+buildSeoFiles();
+
+console.log(`Rebuilt Dribbble-style ${SITE.name} into ${DIST}.`);

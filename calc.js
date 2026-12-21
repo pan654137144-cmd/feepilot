@@ -1,0 +1,418 @@
+(() => {
+  // Theme toggle (persisted)
+  const themeBtn = document.getElementById('theme-toggle');
+  const savedTheme = localStorage.getItem('feepilot_theme');
+  if (savedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }
+  function syncThemeIcon() {
+    if (!themeBtn) return;
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    themeBtn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+    themeBtn.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+  }
+  syncThemeIcon();
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const next = isDark ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('feepilot_theme', next);
+      syncThemeIcon();
+    });
+  }
+
+  function fmt(val) {
+    const sign = val < 0 ? '-' : '';
+    return `${sign}$${Math.abs(val).toFixed(2)}`;
+  }
+
+  // Helper to update the signature 240° Dribbble open arc gauge (r=112, 240 deg arc len = 469.14)
+  const ARC_LEN = (240 / 360) * 2 * Math.PI * 112; // ~469.14
+  function updateArcGauge(seg1El, seg2El, seg3El, v1, v2, v3) {
+    const a = Math.max(0, v1);
+    const b = Math.max(0, v2);
+    const c = Math.max(0, v3);
+    const total = Math.max(a + b + c, 0.01);
+    const gap = 16;
+    const usable = Math.max(ARC_LEN - gap * 2, 10);
+
+    const l1 = Math.max(8, (a / total) * usable);
+    const l2 = Math.max(8, (b / total) * usable);
+    const l3 = Math.max(8, (c / total) * usable);
+
+    if (seg1El) {
+      seg1El.setAttribute('stroke-dasharray', `${l1} 800`);
+      seg1El.setAttribute('stroke-dashoffset', '0');
+    }
+    if (seg2El) {
+      seg2El.setAttribute('stroke-dasharray', `${l2} 800`);
+      seg2El.setAttribute('stroke-dashoffset', `${-(l1 + gap)}`);
+    }
+    if (seg3El) {
+      seg3El.setAttribute('stroke-dasharray', `${l3} 800`);
+      seg3El.setAttribute('stroke-dashoffset', `${-(l1 + l2 + gap * 2)}`);
+    }
+  }
+
+  // ==========================================
+  // HOMEPAGE DRIBBBLE BENTO LIVE DASHBOARD
+  // ==========================================
+  const homePriceEl = document.getElementById('home-price');
+  if (homePriceEl) {
+    const homeCostEl = document.getElementById('home-cost');
+    const homeShipEl = document.getElementById('home-ship');
+
+    const MODELS = [
+      { id: 'vinted', name: 'Vinted', fee: () => 0 },
+      { id: 'shopify', name: 'Shopify', fee: (p) => p * 0.029 + 0.3 },
+      { id: 'depop', name: 'Depop', fee: (p) => p * 0.033 + 0.45 },
+      { id: 'paypal', name: 'PayPal', fee: (p) => p * 0.0299 + 0.49 },
+      { id: 'tiktok', name: 'TikTok', fee: (p) => p * 0.06 },
+      { id: 'etsy', name: 'Etsy', fee: (p) => 0.2 + p * 0.095 + 0.25 },
+      { id: 'mercari', name: 'Mercari', fee: (p) => p * 0.1 },
+      { id: 'whatnot', name: 'Whatnot', fee: (p) => p * 0.109 + 0.3 },
+      { id: 'ebay', name: 'eBay', fee: (p) => p * 0.136 + (p <= 10 ? 0.3 : 0.4) },
+      { id: 'poshmark', name: 'Poshmark', fee: (p) => (p < 15 ? 2.95 : p * 0.2) },
+    ];
+
+    function updateHomeBento() {
+      const price = Math.max(0, parseFloat(homePriceEl.value) || 0);
+      const cost = Math.max(0, parseFloat(homeCostEl.value) || 0);
+      const ship = Math.max(0, parseFloat(homeShipEl.value) || 0);
+      const totalCost = cost + ship;
+
+      const results = MODELS.map((m) => {
+        const fee = price > 0 ? m.fee(price) : 0;
+        const profit = price - fee - totalCost;
+        const margin = price > 0 ? (profit / price) * 100 : 0;
+        return { ...m, fee, profit, margin };
+      }).sort((a, b) => b.profit - a.profit);
+
+      const best = results[0];
+      const worst = results[results.length - 1];
+      const savings = best.profit - worst.profit;
+
+      // Update virtual card & summary
+      const vcardProfit = document.getElementById('vcard-profit');
+      const vcardPrice = document.getElementById('vcard-price');
+      const vcardBestName = document.getElementById('vcard-best-name');
+      const homeGrossOut = document.getElementById('home-gross-out');
+      if (vcardProfit) vcardProfit.textContent = fmt(best.profit);
+      if (vcardPrice) vcardPrice.textContent = `Sale ${fmt(price)}`;
+      if (vcardBestName) vcardBestName.textContent = best.name;
+      if (homeGrossOut) homeGrossOut.textContent = fmt(best.profit);
+
+      // Update middle-top 3 bar columns (Top 3 platforms)
+      const bestTopVal = document.getElementById('bento-best-val');
+      if (bestTopVal) bestTopVal.textContent = best.profit.toFixed(2);
+      const top3 = [results[0], results[Math.floor(results.length / 2)], results[results.length - 1]]; // Best, Mid, Highest-fee comparison
+      const maxP = Math.max(...top3.map((x) => Math.max(x.profit, 1)), 1);
+      top3.forEach((item, i) => {
+        const valEl = document.getElementById(`col-val-${i}`);
+        const barEl = document.getElementById(`col-bar-${i}`);
+        const lblEl = document.getElementById(`col-lbl-${i}`);
+        if (valEl) valEl.textContent = fmt(item.profit);
+        if (lblEl) lblEl.textContent = item.name;
+        if (barEl) {
+          const h = Math.max(24, Math.round((Math.max(0, item.profit) / maxP) * 78));
+          barEl.style.height = `${h}px`;
+        }
+      });
+
+      // Update right-top 240° Open Arc Gauge
+      const gaugeVal = document.getElementById('home-gauge-val');
+      if (gaugeVal) gaugeVal.textContent = best.profit.toFixed(2);
+      updateArcGauge(
+        document.getElementById('home-arc-1'),
+        document.getElementById('home-arc-2'),
+        document.getElementById('home-arc-3'),
+        best.profit,
+        best.fee,
+        totalCost
+      );
+
+      // Update bottom-middle Average Margin card
+      const avgMargin = results.reduce((s, r) => s + r.margin, 0) / results.length;
+      const avgMarginEl = document.getElementById('home-avg-margin');
+      const avgBadgeEl = document.getElementById('home-avg-badge');
+      if (avgMarginEl) avgMarginEl.textContent = `${avgMargin.toFixed(1)}%`;
+      if (avgBadgeEl) avgBadgeEl.textContent = `↑ Best ${best.margin.toFixed(1)}%`;
+
+      // Update bottom-right Electric Violet Savings card
+      const violetSaveEl = document.getElementById('home-violet-save');
+      const violetDescEl = document.getElementById('home-violet-desc');
+      if (violetSaveEl) violetSaveEl.textContent = fmt(savings);
+      if (violetDescEl) violetDescEl.textContent = `${best.name} vs ${worst.name}`;
+
+      // Update live profit preview inside the 6 big cards below!
+      results.forEach((r) => {
+        const el = document.getElementById(`card-live-${r.id}`);
+        if (el) el.textContent = fmt(r.profit);
+      });
+    }
+
+    document.querySelectorAll('.home-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.home-preset').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        homePriceEl.value = btn.getAttribute('data-price');
+        homeCostEl.value = btn.getAttribute('data-cost');
+        updateHomeBento();
+      });
+    });
+
+    [homePriceEl, homeCostEl, homeShipEl].forEach((el) => el.addEventListener('input', updateHomeBento));
+    updateHomeBento();
+  }
+
+  // ==========================================
+  // DEDICATED PLATFORM CALCULATOR PAGE
+  // ==========================================
+  const cfgEl = document.getElementById('platform-config');
+  if (!cfgEl) return;
+
+  const platform = JSON.parse(cfgEl.textContent);
+
+  const salePriceEl = document.getElementById('sale-price');
+  const shippingChargedEl = document.getElementById('shipping-charged');
+  const itemCostEl = document.getElementById('item-cost');
+  const shippingCostEl = document.getElementById('shipping-cost');
+  const extraPercentEl = document.getElementById('extra-percent');
+  const categoryEl = document.getElementById('category');
+  const targetProfitEl = document.getElementById('target-profit');
+
+  const gaugeValEl = document.getElementById('calc-gauge-val');
+  const marginEl = document.getElementById('kpi-margin');
+  const roiEl = document.getElementById('kpi-roi');
+  const totalFeesKpiEl = document.getElementById('kpi-fees');
+  const breakdownList = document.getElementById('breakdown-list');
+  const reverseResultEl = document.getElementById('reverse-result');
+
+  const copyBtn = document.getElementById('copy-summary-btn');
+  const resetBtn = document.getElementById('reset-btn');
+
+  function num(el) {
+    const v = parseFloat(el?.value);
+    return Number.isFinite(v) && v >= 0 ? v : 0;
+  }
+
+  function getSelectedCategory() {
+    const id = categoryEl ? categoryEl.value : platform.categories[0].id;
+    return platform.categories.find((c) => c.id === id) || platform.categories[0];
+  }
+
+  function computeFees(salePrice, shippingCharged, extraPct, cat) {
+    const gross = salePrice + shippingCharged;
+    const lines = [];
+    let totalFees = 0;
+
+    if (platform.id === 'tiktok') {
+      const referral = gross * cat.rate;
+      const affiliate = gross * (extraPct / 100);
+      lines.push({ label: `Referral Fee (${(cat.rate * 100).toFixed(1)}%)`, amount: referral });
+      if (affiliate > 0) lines.push({ label: `Affiliate Commission (${extraPct}%)`, amount: affiliate });
+      totalFees = referral + affiliate;
+    } else if (platform.id === 'etsy') {
+      const listing = 0.2;
+      const transaction = gross * 0.065;
+      const processing = gross * cat.rate + (cat.fixed || 0.25);
+      const offsite = gross * (extraPct / 100);
+      lines.push({ label: 'Listing Fee', amount: listing });
+      lines.push({ label: 'Transaction Fee (6.5%)', amount: transaction });
+      lines.push({
+        label: `Payment Processing (${(cat.rate * 100).toFixed(1)}% + $${(cat.fixed || 0.25).toFixed(2)})`,
+        amount: processing,
+      });
+      if (offsite > 0) lines.push({ label: `Offsite Ads (${extraPct}%)`, amount: offsite });
+      totalFees = listing + transaction + processing + offsite;
+    } else if (platform.id === 'ebay') {
+      const fixed = gross <= 10 ? 0.3 : (cat.fixed || 0.4);
+      const fvf = gross * cat.rate;
+      const promoted = gross * (extraPct / 100);
+      lines.push({ label: `Final Value Fee (${(cat.rate * 100).toFixed(2)}%)`, amount: fvf });
+      lines.push({ label: 'Per-Order Fixed Fee', amount: fixed });
+      if (promoted > 0) lines.push({ label: `Promoted Listing (${extraPct}%)`, amount: promoted });
+      totalFees = fvf + fixed + promoted;
+    } else if (platform.id === 'depop') {
+      const selling = cat.id === 'other' ? gross * 0.1 : 0;
+      const procRate = cat.id === 'other' ? 0.033 : cat.rate;
+      const processing = gross * procRate + (cat.fixed || 0.45);
+      const boost = gross * (extraPct / 100);
+      lines.push({ label: selling > 0 ? 'Selling Fee (10%)' : 'Selling Fee (US/UK)', amount: selling });
+      lines.push({
+        label: `Payment Processing (${(procRate * 100).toFixed(1)}% + $${(cat.fixed || 0.45).toFixed(2)})`,
+        amount: processing,
+      });
+      if (boost > 0) lines.push({ label: `Boosted Listing (${extraPct}%)`, amount: boost });
+      totalFees = selling + processing + boost;
+    } else if (platform.id === 'whatnot') {
+      const commission = salePrice * cat.rate;
+      const processing = gross * (cat.procRate || 0.029) + (cat.fixed || 0.3);
+      const promo = gross * (extraPct / 100);
+      lines.push({ label: `Whatnot Commission (${(cat.rate * 100).toFixed(0)}%)`, amount: commission });
+      lines.push({
+        label: `Payment Processing (2.9% + $${(cat.fixed || 0.3).toFixed(2)})`,
+        amount: processing,
+      });
+      if (promo > 0) lines.push({ label: `Promo / Giveaway (${extraPct}%)`, amount: promo });
+      totalFees = commission + processing + promo;
+    } else if (platform.id === 'paypal') {
+      const baseFee = gross * cat.rate + (cat.fixed || 0.49);
+      const intl = gross * (extraPct / 100);
+      lines.push({
+        label: `PayPal Fee (${(cat.rate * 100).toFixed(2)}% + $${(cat.fixed || 0.49).toFixed(2)})`,
+        amount: baseFee,
+      });
+      if (intl > 0) lines.push({ label: `International / FX (${extraPct}%)`, amount: intl });
+      totalFees = baseFee + intl;
+    } else if (platform.id === 'poshmark') {
+      const threshold = cat.id === 'ca' ? 20 : 15;
+      const comm = salePrice > 0 ? (salePrice < threshold ? (cat.flatUnder15 || 2.95) : salePrice * cat.rate) : 0;
+      const extra = gross * (extraPct / 100);
+      lines.push({
+        label: salePrice < threshold ? `Flat Commission (< $${threshold})` : `Poshmark Commission (20%)`,
+        amount: comm,
+      });
+      if (extra > 0) lines.push({ label: `Promoted / Offer Buffer (${extraPct}%)`, amount: extra });
+      totalFees = comm + extra;
+    } else if (platform.id === 'mercari') {
+      const comm = gross * cat.rate;
+      const extra = gross * (extraPct / 100);
+      lines.push({ label: `Mercari Selling Fee (${(cat.rate * 100).toFixed(0)}%)`, amount: comm });
+      if (extra > 0) lines.push({ label: `Offer / Promote (${extraPct}%)`, amount: extra });
+      totalFees = comm + extra;
+    } else if (platform.id === 'vinted') {
+      const extra = gross * (extraPct / 100);
+      lines.push({ label: 'Vinted Selling Fee (0%)', amount: 0 });
+      if (extra > 0) lines.push({ label: `Bundle / Bump Buffer (${extraPct}%)`, amount: extra });
+      totalFees = extra;
+    } else if (platform.id === 'shopify') {
+      const proc = gross > 0 ? gross * cat.rate + (cat.fixed || 0.3) : 0;
+      const ads = gross * (extraPct / 100);
+      lines.push({
+        label: `Shopify Payments (${(cat.rate * 100).toFixed(1)}% + $${(cat.fixed || 0.3).toFixed(2)})`,
+        amount: proc,
+      });
+      if (ads > 0) lines.push({ label: `Ad Spend / CPA (${extraPct}%)`, amount: ads });
+      totalFees = proc + ads;
+    }
+
+    return { gross, totalFees, lines };
+  }
+
+  function solveTargetPrice(targetProfit, shippingCharged, itemCost, shippingCost, extraPct, cat) {
+    let low = 0;
+    let high = 100000;
+    for (let i = 0; i < 45; i++) {
+      const mid = (low + high) / 2;
+      const { gross, totalFees } = computeFees(mid, shippingCharged, extraPct, cat);
+      const net = gross - totalFees - itemCost - shippingCost;
+      if (net < targetProfit) low = mid;
+      else high = mid;
+    }
+    return high;
+  }
+
+  let lastSummary = '';
+
+  function recalculate() {
+    const salePrice = num(salePriceEl);
+    const shippingCharged = num(shippingChargedEl);
+    const itemCost = num(itemCostEl);
+    const shippingCost = num(shippingCostEl);
+    const extraPct = num(extraPercentEl);
+    const cat = getSelectedCategory();
+
+    const { gross, totalFees, lines } = computeFees(salePrice, shippingCharged, extraPct, cat);
+    const totalCost = itemCost + shippingCost;
+    const netProfit = gross - totalFees - totalCost;
+    const margin = gross > 0 ? (netProfit / gross) * 100 : 0;
+    const roi = totalCost > 0 ? (netProfit / totalCost) * 100 : 0;
+
+    if (gaugeValEl) gaugeValEl.textContent = netProfit.toFixed(2);
+    marginEl.textContent = `${margin.toFixed(1)}%`;
+    roiEl.textContent = totalCost > 0 ? `${roi.toFixed(0)}%` : '—';
+    totalFeesKpiEl.textContent = fmt(totalFees);
+
+    updateArcGauge(
+      document.getElementById('calc-arc-1'),
+      document.getElementById('calc-arc-2'),
+      document.getElementById('calc-arc-3'),
+      netProfit,
+      totalFees,
+      totalCost
+    );
+
+    breakdownList.innerHTML = '';
+    const rows = [
+      { label: 'Gross Revenue (Buyer Pays)', amount: gross, cls: '' },
+      ...lines.map((l) => ({ label: `− ${l.label}`, amount: -l.amount, cls: '' })),
+      { label: '− Total Platform Fees', amount: -totalFees, cls: 'total-row' },
+      ...(totalCost > 0 ? [{ label: '− Item & Shipping Cost', amount: -totalCost, cls: '' }] : []),
+      { label: 'Net Take-Home Profit', amount: netProfit, cls: 'total-row' },
+    ];
+
+    rows.forEach((r) => {
+      const li = document.createElement('li');
+      if (r.cls) li.className = r.cls;
+      li.innerHTML = `<span>${r.label}</span><span>${fmt(r.amount)}</span>`;
+      breakdownList.appendChild(li);
+    });
+
+    const targetVal = parseFloat(targetProfitEl.value);
+    if (Number.isFinite(targetVal) && targetVal > 0) {
+      const reqPrice = solveTargetPrice(targetVal, shippingCharged, itemCost, shippingCost, extraPct, cat);
+      reverseResultEl.textContent = `List at ${fmt(reqPrice)} to net ${fmt(targetVal)}`;
+    } else {
+      reverseResultEl.textContent = 'Enter a desired profit';
+    }
+
+    lastSummary =
+      `${platform.shortName} Fee Summary:\n` +
+      `Sale Price: ${fmt(salePrice)} | Gross: ${fmt(gross)}\n` +
+      `Total Fees: ${fmt(totalFees)} | Costs: ${fmt(totalCost)}\n` +
+      `Net Profit: ${fmt(netProfit)} (${margin.toFixed(1)}% margin)`;
+  }
+
+  document.querySelectorAll('.preset-chip').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      salePriceEl.value = btn.getAttribute('data-price');
+      recalculate();
+    });
+  });
+
+  [salePriceEl, shippingChargedEl, itemCostEl, shippingCostEl, extraPercentEl, categoryEl, targetProfitEl]
+    .filter(Boolean)
+    .forEach((el) => {
+      el.addEventListener('input', recalculate);
+      el.addEventListener('change', recalculate);
+    });
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(lastSummary);
+        copyBtn.textContent = 'Copied ✓';
+        setTimeout(() => (copyBtn.textContent = 'Copy Breakdown'), 1600);
+      } catch {
+        copyBtn.textContent = 'Copy failed';
+      }
+    });
+  }
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      salePriceEl.value = platform.defaults.salePrice;
+      shippingChargedEl.value = platform.defaults.shippingCharged;
+      itemCostEl.value = platform.defaults.itemCost;
+      shippingCostEl.value = platform.defaults.shippingCost;
+      extraPercentEl.value = platform.defaults.extraPercent;
+      categoryEl.value = platform.defaults.category;
+      targetProfitEl.value = 15;
+      recalculate();
+    });
+  }
+
+  recalculate();
+})();
