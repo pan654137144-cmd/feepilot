@@ -4,6 +4,7 @@ const { SITE, PLATFORMS } = require('./platforms');
 
 const DIST = path.join(__dirname, 'dist');
 const ASSETS = __dirname;
+const BUILD_VER = Date.now().toString(36);
 
 function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
@@ -143,8 +144,8 @@ function renderLayout({ title, description, canonicalPath, activeSlug, jsonLd, b
   <meta property="og:title" content="${escapeHtml(title)}" />
   <meta property="og:description" content="${escapeHtml(description)}" />
   <meta property="og:url" content="${escapeHtml(canonical)}" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="icon" href="/favicon.svg?v=${BUILD_VER}" type="image/svg+xml" />
+  <link rel="stylesheet" href="/assets/styles.css?v=${BUILD_VER}" />
   <!-- Google AdSense: paste your script tag here once approved
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
   -->
@@ -153,16 +154,18 @@ function renderLayout({ title, description, canonicalPath, activeSlug, jsonLd, b
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="/">
-        <span class="brand-mark"><img src="/favicon.svg" alt="${escapeHtml(SITE.name)}" width="24" height="24" /></span>
-        <span>${escapeHtml(SITE.name)}</span>
-      </a>
+      <div class="header-top-row">
+        <a class="brand" href="/">
+          <span class="brand-mark"><img src="/favicon.svg?v=${BUILD_VER}" alt="${escapeHtml(SITE.name)}" width="24" height="24" /></span>
+          <span>${escapeHtml(SITE.name)}</span>
+        </a>
+        <div class="header-actions">
+          <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle dark mode">🌙 Dark</button>
+        </div>
+      </div>
       <nav class="nav-pills" aria-label="Calculators">
         ${navItems}
       </nav>
-      <div class="header-actions">
-        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle dark mode">🌙 Dark</button>
-      </div>
     </div>
   </header>
 
@@ -180,7 +183,7 @@ function renderLayout({ title, description, canonicalPath, activeSlug, jsonLd, b
       </div>
     </div>
   </footer>
-  <script src="/assets/calc.js"></script>
+  <script src="/assets/calc.js?v=${BUILD_VER}"></script>
 </body>
 </html>`;
 }
