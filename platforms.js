@@ -3,7 +3,7 @@
 
 const SITE = {
   name: 'FeePilot',
-  domain: 'https://feepilot.pages.dev', // Replace with your custom domain after buying one
+  domain: 'https://sellerfeepilot.com',
   year: '2026',
   tagline: 'Free E-Commerce Seller Fee & Profit Calculators',
   description:
