@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { SITE, PLATFORMS } = require('./platforms');
+const { SITE, AFFILIATES, PLATFORMS } = require('./platforms');
 
 const DIST = path.join(__dirname, 'dist');
 const ASSETS = __dirname;
@@ -146,9 +146,7 @@ function renderLayout({ title, description, canonicalPath, activeSlug, jsonLd, b
   <meta property="og:url" content="${escapeHtml(canonical)}" />
   <link rel="icon" href="/favicon.svg?v=${BUILD_VER}" type="image/svg+xml" />
   <link rel="stylesheet" href="/assets/styles.css?v=${BUILD_VER}" />
-  <!-- Google AdSense: paste your script tag here once approved
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
-  -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8390624930424307" crossorigin="anonymous"></script>
   ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
 </head>
 <body>
@@ -441,6 +439,35 @@ function buildHomePage() {
   );
 }
 
+function renderPartnerCards(platformId) {
+  const picks =
+    platformId === 'etsy' || platformId === 'tiktok'
+      ? [AFFILIATES.printify, AFFILIATES.shopify]
+      : platformId === 'shopify'
+        ? [AFFILIATES.shippo, AFFILIATES.printify]
+        : [AFFILIATES.shippo, AFFILIATES.shopify];
+
+  return `
+    <section class="partner-grid" aria-label="Recommended Seller Tools">
+      ${picks
+        .map(
+          (item) => `
+        <a class="partner-card" href="${escapeHtml(item.url)}" target="_blank" rel="noopener sponsored">
+          <div>
+            <div class="partner-top">
+              <span class="partner-badge" style="color:${item.accent}">${escapeHtml(item.badge)}</span>
+              <span class="partner-disclosure">Partner</span>
+            </div>
+            <h3>${escapeHtml(item.title)}</h3>
+            <p>${escapeHtml(item.desc)}</p>
+          </div>
+          <span class="partner-cta">${escapeHtml(item.cta)}</span>
+        </a>`
+        )
+        .join('')}
+    </section>`;
+}
+
 function buildPlatformPage(p) {
   const categoryOptions = p.categories
     .map(
@@ -594,6 +621,8 @@ function buildPlatformPage(p) {
       </div>
     </section>
 
+    ${renderPartnerCards(p.id)}
+
     <section class="content-section">
       <h2>${escapeHtml(p.shortName)} ${SITE.year} Fee Schedule Overview</h2>
       <table class="fee-table">
@@ -730,8 +759,11 @@ Allow: /
 Sitemap: ${SITE.domain}/sitemap.xml
 `;
 
+  const adsTxt = `google.com, pub-8390624930424307, DIRECT, f08c47fec0942fa0\n`;
+
   writeOut('sitemap.xml', sitemap);
   writeOut('robots.txt', robots);
+  writeOut('ads.txt', adsTxt);
   writeOut('favicon.svg', FAVICON_SVG);
 }
 

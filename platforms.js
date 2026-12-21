@@ -10,6 +10,34 @@ const SITE = {
     'Calculate exact seller fees, net profit, profit margin, and break-even prices for TikTok Shop, Etsy, eBay, Depop, Whatnot, and PayPal. Updated for 2026 — 100% free & instant.',
 };
 
+// Replace these URLs with your personal affiliate referral links once approved!
+const AFFILIATES = {
+  shopify: {
+    badge: 'Save on Fees',
+    title: 'Keep more profit with your own store on Shopify',
+    desc: 'Tired of 10%–20% marketplace commissions? Launch your own storefront with 2.9% + $0.30 payments and full customer ownership.',
+    cta: 'Try Shopify ($1/mo) →',
+    url: 'https://www.shopify.com/',
+    accent: '#5e8e3e',
+  },
+  printify: {
+    badge: 'Zero Inventory',
+    title: 'Scale Etsy & TikTok Shop with Printify Print-on-Demand',
+    desc: 'Create custom products with $0 upfront inventory—Printify prints and ships directly to your buyers automatically.',
+    cta: 'Start Free on Printify →',
+    url: 'https://printify.com/',
+    accent: '#16a34a',
+  },
+  shippo: {
+    badge: 'Cut Shipping Costs',
+    title: 'Save up to 90% on USPS & UPS shipping labels',
+    desc: 'Compare discounted carrier rates in seconds and protect your profit margin on every eBay, Poshmark, Mercari, or Depop order.',
+    cta: 'Compare Rates on Shippo →',
+    url: 'https://goshippo.com/',
+    accent: '#7b4bff',
+  },
+};
+
 const PLATFORMS = [
   {
     slug: 'tiktok-shop-fee-calculator',
@@ -463,4 +491,4 @@ const PLATFORMS = [
   },
 ];
 
-module.exports = { SITE, PLATFORMS };
+module.exports = { SITE, AFFILIATES, PLATFORMS };
