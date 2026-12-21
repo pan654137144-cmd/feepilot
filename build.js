@@ -439,7 +439,10 @@ function buildHomePage() {
   );
 }
 
+const SHOW_PARTNER_CARDS = false; // Flip to true once affiliate links are approved
+
 function renderPartnerCards(platformId) {
+  if (!SHOW_PARTNER_CARDS) return '';
   const picks =
     platformId === 'etsy' || platformId === 'tiktok'
       ? [AFFILIATES.printify, AFFILIATES.shopify]
