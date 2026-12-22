@@ -182,6 +182,7 @@ function renderLayout({ title, description, canonicalPath, activeSlug, jsonLd, b
     </div>
   </footer>
   <script src="/assets/calc.js?v=${BUILD_VER}"></script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "561da36f678a469b8df764842ae2a01e"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>`;
 }
