@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { SITE, AFFILIATES, PLATFORMS } = require('./platforms');
+const { SITE, AFFILIATES, PLATFORMS, COMPARISONS } = require('./platforms');
 
 const DIST = path.join(__dirname, 'dist');
 const ASSETS = __dirname;
@@ -511,12 +511,26 @@ function buildHomePage() {
             <tr><td><a href="/vinted-fee-calculator/"><strong>Vinted</strong></a></td><td>0%</td><td>$0.00</td><td>$0.00</td></tr>
             <tr><td><a href="/shopify-fee-calculator/"><strong>Shopify (Basic)</strong></a></td><td>0%</td><td>2.9% + $0.30</td><td>Plan</td></tr>
             <tr><td><a href="/amazon-fba-fee-calculator/"><strong>Amazon FBA (US)</strong></a></td><td>15.0% (8% Elec.)</td><td>Included + FBA</td><td>$0.00 / Pro</td></tr>
+            <tr><td><a href="/walmart-seller-fee-calculator/"><strong>Walmart Marketplace</strong></a></td><td>15.0% (8% Elec.)</td><td>Included + WFS</td><td>$0.00</td></tr>
             <tr><td><a href="/stripe-fee-calculator/"><strong>Stripe (US Card)</strong></a></td><td>—</td><td>2.9% + $0.30</td><td>$0.00</td></tr>
             <tr><td><a href="/stockx-fee-calculator/"><strong>StockX (Lvl 1–5)</strong></a></td><td>7.0% – 9.0%</td><td>3.0%</td><td>$0.00</td></tr>
             <tr><td><a href="/grailed-fee-calculator/"><strong>Grailed (US)</strong></a></td><td>9.0%</td><td>3.49% + $0.49</td><td>$0.00</td></tr>
             <tr><td><a href="/temu-seller-fee-calculator/"><strong>Temu Local Seller</strong></a></td><td>0% – 8.0%</td><td>Included</td><td>$0.00</td></tr>
           </tbody>
         </table>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <h2>Popular ${SITE.year} Head-to-Head Fee Comparisons</h2>
+      <div class="compare-links-grid">
+        ${COMPARISONS.map(
+          (c) => `
+          <a class="compare-link-card" href="/${c.slug}/">
+            <strong>${escapeHtml(c.h1)}</strong>
+            <span>Live side-by-side profit calculator &amp; breakdown →</span>
+          </a>`
+        ).join('')}
       </div>
     </section>`;
 
@@ -784,6 +798,166 @@ function buildPlatformPage(p) {
   );
 }
 
+function buildComparisonPage(c) {
+  const byId = Object.fromEntries(PLATFORMS.map((p) => [p.id, p]));
+  const compared = c.platformIds.map((id) => byId[id]).filter(Boolean);
+
+  const cardsHtml = compared
+    .map((p) => {
+      const logo = PLATFORM_LOGOS[p.id];
+      const logoStyle = logo
+        ? `background:${logo.bg};${logo.border ? `border:${logo.border};` : ''}`
+        : `background:${p.color};`;
+      const logoContent = logo ? logo.svg : escapeHtml(p.shortName.slice(0, 2).toUpperCase());
+      return `
+      <div class="compare-card" id="cmp-card-${p.id}" style="--card-accent:${p.color}">
+        <div>
+          <div class="platform-card-top">
+            <div class="platform-id-wrap">
+              <span class="platform-monogram" style="${logoStyle}">${logoContent}</span>
+              <div>
+                <div class="platform-title">${escapeHtml(p.shortName)}</div>
+                <div class="platform-sub-rate">${escapeHtml(QUICK_FEE_SUMMARY[p.id] || '')}</div>
+              </div>
+            </div>
+            <span class="winner-badge" id="cmp-badge-${p.id}" style="display:none">★ Winner</span>
+          </div>
+          <div style="margin:12px 0 6px;font-size:12px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.04em">Est. Net Profit</div>
+          <div class="compare-profit-big" id="cmp-profit-${p.id}">$0.00</div>
+        </div>
+        <div>
+          <div class="compare-meta-row"><span>Total Platform Fees</span><strong id="cmp-fee-${p.id}">$0.00</strong></div>
+          <div class="compare-meta-row"><span>Net Profit Margin</span><strong id="cmp-margin-${p.id}">0.0%</strong></div>
+          <div style="margin-top:14px">
+            <a href="/${p.slug}/" class="open-pill">Full ${escapeHtml(p.shortName)} Calculator →</a>
+          </div>
+        </div>
+      </div>`;
+    })
+    .join('');
+
+  const headCols = compared.map((p) => `<th>${escapeHtml(p.shortName)}</th>`).join('');
+  const tableRows = c.rows
+    .map(
+      (r) =>
+        `<tr><td><strong>${escapeHtml(r[0])}</strong></td>${r
+          .slice(1)
+          .map((cell) => `<td>${escapeHtml(cell)}</td>`)
+          .join('')}</tr>`
+    )
+    .join('');
+
+  const faqHtml = c.faqs
+    .map(
+      (f) => `
+      <details class="faq-item" open>
+        <summary>${escapeHtml(f.q)}</summary>
+        <p>${escapeHtml(f.a)}</p>
+      </details>`
+    )
+    .join('');
+
+  const otherComparisons = COMPARISONS.filter((x) => x.slug !== c.slug)
+    .map(
+      (x) => `
+      <a class="compare-link-card" href="/${x.slug}/">
+        <strong>${escapeHtml(x.h1)}</strong>
+        <span>Compare fees side by side →</span>
+      </a>`
+    )
+    .join('');
+
+  const bodyHtml = `
+    <div class="dash-top">
+      <div>
+        <h1>${escapeHtml(c.h1)}</h1>
+        <p style="margin:8px 0 0;color:var(--ink-secondary);max-width:740px;font-size:15px">${escapeHtml(c.subtitle)}</p>
+      </div>
+      <a href="/" class="cta-black">← All 16 Platforms</a>
+    </div>
+
+    <div class="compare-inputs-bar">
+      <div class="account-input-row">
+        <label for="cmp-price">Item sale price</label>
+        <div class="account-input-box"><span>$</span><input id="cmp-price" type="number" step="1" min="0" value="${c.defaultPrice}" /></div>
+      </div>
+      <div class="account-input-row">
+        <label for="cmp-cost">Product cost (COGS)</label>
+        <div class="account-input-box"><span>$</span><input id="cmp-cost" type="number" step="1" min="0" value="${c.defaultCost}" /></div>
+      </div>
+      <div class="account-input-row">
+        <label for="cmp-ship">Shipping cost</label>
+        <div class="account-input-box"><span>$</span><input id="cmp-ship" type="number" step="0.5" min="0" value="${c.defaultShip}" /></div>
+      </div>
+    </div>
+
+    <section class="compare-cards-grid" aria-label="Live Side-by-Side Comparison">
+      ${cardsHtml}
+    </section>
+
+    <div class="verdict-box">
+      <h3>${SITE.year} Quick Verdict</h3>
+      <p>${escapeHtml(c.verdict)}</p>
+    </div>
+
+    <section class="content-section">
+      <h2>Side-by-Side ${SITE.year} Fee Breakdown</h2>
+      <div style="overflow-x:auto">
+        <table class="fee-table">
+          <thead>
+            <tr><th>Fee / Policy</th>${headCols}</tr>
+          </thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <h2>Frequently Asked Questions</h2>
+      ${faqHtml}
+    </section>
+
+    <section class="content-section">
+      <h2>More ${SITE.year} Platform Comparisons</h2>
+      <div class="compare-links-grid">${otherComparisons}</div>
+    </section>
+
+    <script id="compare-config" type="application/json">${JSON.stringify({ platformIds: c.platformIds })}</script>`;
+
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: c.h1,
+      url: `${SITE.domain}/${c.slug}/`,
+      applicationCategory: 'FinanceApplication',
+      operatingSystem: 'All',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: c.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+  ];
+
+  writeOut(
+    `${c.slug}/index.html`,
+    renderLayout({
+      title: `${c.title} | ${SITE.name}`,
+      description: c.metaDescription,
+      canonicalPath: `/${c.slug}/`,
+      activeSlug: c.slug,
+      jsonLd,
+      bodyHtml,
+    })
+  );
+}
+
 function buildStaticPages() {
   writeOut(
     'about/index.html',
@@ -828,7 +1002,7 @@ function buildStaticPages() {
       bodyHtml: `
         <section class="content-section">
           <h1>Contact Us</h1>
-          <p>Spotted a marketplace fee change or want a new platform added? Email us at <strong>hello@yourdomain.com</strong>.</p>
+          <p>Spotted a marketplace fee change or want a new platform added? Email us at <strong>hello@sellerfeepilot.com</strong>.</p>
         </section>`,
     })
   );
@@ -839,6 +1013,7 @@ function buildSeoFiles() {
   const urls = [
     { loc: `${SITE.domain}/`, priority: '1.0' },
     ...PLATFORMS.map((p) => ({ loc: `${SITE.domain}/${p.slug}/`, priority: '0.9' })),
+    ...COMPARISONS.map((c) => ({ loc: `${SITE.domain}/${c.slug}/`, priority: '0.85' })),
     { loc: `${SITE.domain}/about/`, priority: '0.4' },
     { loc: `${SITE.domain}/privacy/`, priority: '0.3' },
     { loc: `${SITE.domain}/contact/`, priority: '0.3' },
@@ -884,6 +1059,7 @@ ensureDir(DIST);
 copyAssets();
 buildHomePage();
 PLATFORMS.forEach(buildPlatformPage);
+COMPARISONS.forEach(buildComparisonPage);
 buildStaticPages();
 buildSeoFiles();
 

@@ -55,6 +55,87 @@
     }
   }
 
+  const SHARED_MODELS = {
+    vinted: { name: 'Vinted', fee: () => 0 },
+    shopify: { name: 'Shopify', fee: (p) => p * 0.029 + 0.3 },
+    stripe: { name: 'Stripe', fee: (p) => p * 0.029 + 0.3 },
+    depop: { name: 'Depop', fee: (p) => p * 0.033 + 0.45 },
+    paypal: { name: 'PayPal', fee: (p) => p * 0.0299 + 0.49 },
+    temu: { name: 'Temu', fee: (p) => p * 0.05 },
+    tiktok: { name: 'TikTok', fee: (p) => p * 0.06 },
+    etsy: { name: 'Etsy', fee: (p) => 0.2 + p * 0.095 + 0.25 },
+    mercari: { name: 'Mercari', fee: (p) => p * 0.1 },
+    whatnot: { name: 'Whatnot', fee: (p) => p * 0.109 + 0.3 },
+    stockx: { name: 'StockX', fee: (p) => p * 0.12 },
+    grailed: { name: 'Grailed', fee: (p) => p * 0.1249 + 0.49 },
+    ebay: { name: 'eBay', fee: (p) => p * 0.136 + (p <= 10 ? 0.3 : 0.4) },
+    poshmark: { name: 'Poshmark', fee: (p) => (p < 15 ? 2.95 : p * 0.2) },
+    amazon: { name: 'Amazon', fee: (p) => p * 0.15 + 3.22 },
+    walmart: { name: 'Walmart', fee: (p) => p * 0.15 + 3.45 },
+  };
+
+  // ==========================================
+  // LIVE SIDE-BY-SIDE COMPARISON PAGE ENGINE
+  // ==========================================
+  const compareCfgEl = document.getElementById('compare-config');
+  if (compareCfgEl) {
+    const cmp = JSON.parse(compareCfgEl.textContent);
+    const cPrice = document.getElementById('cmp-price');
+    const cCost = document.getElementById('cmp-cost');
+    const cShip = document.getElementById('cmp-ship');
+
+    function updateCompare() {
+      const price = Math.max(0, parseFloat(cPrice.value) || 0);
+      const cost = Math.max(0, parseFloat(cCost.value) || 0);
+      const ship = Math.max(0, parseFloat(cShip.value) || 0);
+      const totalCost = cost + ship;
+
+      const items = cmp.platformIds.map((id) => {
+        const m = SHARED_MODELS[id];
+        const fee = price > 0 && m ? m.fee(price) : 0;
+        const profit = price - fee - totalCost;
+        const margin = price > 0 ? (profit / price) * 100 : 0;
+        return { id, fee, profit, margin };
+      });
+
+      const maxProfit = Math.max(...items.map((x) => x.profit));
+      const minProfit = Math.min(...items.map((x) => x.profit));
+      const diff = maxProfit - minProfit;
+
+      items.forEach((item) => {
+        const card = document.getElementById(`cmp-card-${item.id}`);
+        const pEl = document.getElementById(`cmp-profit-${item.id}`);
+        const fEl = document.getElementById(`cmp-fee-${item.id}`);
+        const mEl = document.getElementById(`cmp-margin-${item.id}`);
+        const bEl = document.getElementById(`cmp-badge-${item.id}`);
+        const isWin = item.profit === maxProfit && price > 0;
+        if (card) card.classList.toggle('is-winner', isWin);
+        if (pEl) pEl.textContent = fmt(item.profit);
+        if (fEl) fEl.textContent = fmt(item.fee);
+        if (mEl) mEl.textContent = `${item.margin.toFixed(1)}%`;
+        if (bEl) {
+          bEl.style.display = isWin ? 'inline-flex' : 'none';
+          bEl.textContent = diff > 0.005 ? `★ Winner · +${fmt(diff)} more` : '★ Tied';
+        }
+      });
+    }
+
+    [cPrice, cCost, cShip].filter(Boolean).forEach((el) => {
+      el.addEventListener('input', updateCompare);
+      el.addEventListener('focus', () => el.select());
+      const row = el.closest('.account-input-row');
+      if (row) {
+        row.addEventListener('click', (e) => {
+          if (e.target !== el) {
+            el.focus();
+            el.select();
+          }
+        });
+      }
+    });
+    updateCompare();
+  }
+
   // ==========================================
   // HOMEPAGE DRIBBBLE BENTO LIVE DASHBOARD
   // ==========================================

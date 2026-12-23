@@ -761,4 +761,167 @@ const PLATFORMS = [
   },
 ];
 
-module.exports = { SITE, AFFILIATES, PLATFORMS };
+const COMPARISONS = [
+  {
+    slug: 'amazon-fba-vs-walmart-wfs-fees',
+    title: 'Amazon FBA vs Walmart WFS Fees (2026) — Live Profit Comparison',
+    metaDescription:
+      'Compare 2026 Amazon FBA vs Walmart WFS seller fees side by side. See referral fees, fulfillment pick-and-pack costs, monthly fees, and exact net profit per order.',
+    h1: 'Amazon FBA vs Walmart WFS Fees (2026)',
+    subtitle:
+      'Enter your sale price and product cost once to compare Amazon FBA and Walmart Fulfillment Services (WFS) net profit side by side.',
+    platformIds: ['amazon', 'walmart'],
+    defaultPrice: 39.99,
+    defaultCost: 9.5,
+    defaultShip: 1.5,
+    verdict:
+      'Both Amazon and Walmart charge a standard 15% referral fee on most categories (8% on consumer electronics). Amazon FBA wins on small lightweight units ($3.22 vs $3.45 WFS base), while Walmart Marketplace charges $0/month subscription (saving $39.99/mo vs Amazon Pro) and simpler weight-tier fulfillment.',
+    rows: [
+      ['Monthly Subscription Fee', '$39.99/mo (Pro) or $0.99/item', '$0.00/mo'],
+      ['Standard Referral Fee', '15% (8% Electronics, 17% Apparel)', '15% (8% Electronics & Beauty <$10)'],
+      ['Small Standard Fulfillment', 'Starts at $3.22/unit', 'Starts at $3.45/unit (≤ 1 lb)'],
+      ['Large Standard Fulfillment', '~$4.75 – $5.40+/unit', '~$4.95 – $5.45/unit (2–3 lb)'],
+      ['Payment Processing', 'Included in referral fee', 'Included in referral fee'],
+    ],
+    faqs: [
+      {
+        q: 'Is Walmart WFS cheaper than Amazon FBA in 2026?',
+        a: 'Per unit under 1 lb, Amazon FBA starts slightly lower ($3.22 vs $3.45), but Walmart charges $0 monthly subscription fee (saving $39.99/month) and avoids some of Amazon’s complex dimensional/inbound placement surcharges.',
+      },
+      {
+        q: 'Which has higher profit margins: Amazon FBA or Walmart?',
+        a: 'Net per-unit fees are usually within $0.25–$0.60 of each other. Advertising ACoS is often lower on Walmart Connect due to less competition, while Amazon drives much higher daily search volume.',
+      },
+    ],
+  },
+  {
+    slug: 'tiktok-shop-vs-etsy-fees',
+    title: 'TikTok Shop vs Etsy Seller Fees (2026) — Profit & Fee Comparison',
+    metaDescription:
+      'Compare 2026 TikTok Shop (6% referral, $0 listing) vs Etsy (6.5% + 3% + $0.45) seller fees. Live side-by-side profit calculator for US creators and POD sellers.',
+    h1: 'TikTok Shop vs Etsy Seller Fees (2026)',
+    subtitle:
+      'See exactly how much more you keep on TikTok Shop vs Etsy per order—including Etsy’s listing, transaction, and payment processing fees.',
+    platformIds: ['tiktok', 'etsy'],
+    defaultPrice: 34.99,
+    defaultCost: 10,
+    defaultShip: 4.5,
+    verdict:
+      'On pure marketplace fees, TikTok Shop (6% all-in, $0 listing) beats Etsy (~9.5% + $0.45) by roughly $1.50–$2.50 on a $35–$50 order. Etsy still wins for evergreen search intent and handmade/digital products without needing short-form video or affiliate commissions.',
+    rows: [
+      ['Referral / Transaction Fee', '6.0% (US Standard)', '6.5% of sale + shipping'],
+      ['Payment Processing Fee', 'Included ($0 extra)', '3.0% + $0.25 (US)'],
+      ['Listing Fee', '$0.00', '$0.20 per listing / renewal'],
+      ['Optional Growth Cost', 'Affiliate commission (10%–20%)', 'Offsite Ads (12%–15% if triggered)'],
+      ['Best Fit', 'Impulse, viral, trending physical goods', 'Handmade, personalized, POD & digital'],
+    ],
+    faqs: [
+      {
+        q: 'How much cheaper is TikTok Shop than Etsy in 2026?',
+        a: 'On a $40 order, TikTok Shop takes 6% ($2.40) while Etsy takes roughly 9.5% + $0.45 ($4.25)—making TikTok Shop about $1.85 cheaper per order before affiliate or ad spend.',
+      },
+      {
+        q: 'Does TikTok Shop charge a separate payment processing fee?',
+        a: 'No. Unlike Etsy, which charges 3.0% + $0.25 on top of its 6.5% transaction fee, TikTok Shop bundles payment processing into its 6% US referral fee.',
+      },
+    ],
+  },
+  {
+    slug: 'stripe-vs-paypal-fees',
+    title: 'Stripe vs PayPal Fees (2026) — Exact Processing Cost Comparison',
+    metaDescription:
+      'Compare 2026 Stripe (2.9% + $0.30) vs PayPal (2.99% + $0.49) merchant fees. Live side-by-side calculator for freelancers, SaaS founders, and online stores.',
+    h1: 'Stripe vs PayPal Fees (2026)',
+    subtitle:
+      'Compare exact US card processing fees on Stripe vs PayPal for any invoice or order amount.',
+    platformIds: ['stripe', 'paypal'],
+    defaultPrice: 100,
+    defaultCost: 0,
+    defaultShip: 0,
+    verdict:
+      'Stripe (2.9% + $0.30) is consistently cheaper than PayPal Standard Goods & Services (2.99% + $0.49) and PayPal Checkout (3.49% + $0.49) on every US domestic transaction—saving $0.28 per $100 order ($280 per 1,000 orders).',
+    rows: [
+      ['US Standard Card / Goods Rate', '2.9% + $0.30', '2.99% + $0.49 (3.49% Checkout)'],
+      ['Fee on a $100 Payment', '$3.20 (Net $96.80)', '$3.48 (Net $96.52)'],
+      ['International Card Surcharge', '+1.5% (+1% FX if needed)', '+1.5% (+3–4% FX spread)'],
+      ['ACH / Bank Debit', '0.8% (capped at $5.00)', 'Varies by PayPal business tier'],
+      ['Best Fit', 'SaaS, Shopify/custom checkout, APIs', 'Buyer trust, quick freelance invoices'],
+    ],
+    faqs: [
+      {
+        q: 'Which is cheaper in 2026: Stripe or PayPal?',
+        a: 'Stripe is cheaper on virtually all US online card transactions: 2.9% + $0.30 vs PayPal’s 2.99% + $0.49 (Goods & Services) or 3.49% + $0.49 (PayPal Checkout).',
+      },
+      {
+        q: 'How much do I save switching from PayPal to Stripe on $10,000/month?',
+        a: 'At 200 orders averaging $50 ($10,000/mo), Stripe costs $350 vs PayPal Goods & Services at $397—saving $47/month ($564/year), or even more vs PayPal Checkout.',
+      },
+    ],
+  },
+  {
+    slug: 'ebay-vs-poshmark-vs-depop-fees',
+    title: 'eBay vs Poshmark vs Depop Fees (2026) — Reseller Profit Comparison',
+    metaDescription:
+      'Compare 2026 eBay (13.6% + $0.40), Poshmark (20%), and Depop (0% selling fee + 3.3% + $0.45) side by side. See which reselling app pays the highest net profit.',
+    h1: 'eBay vs Poshmark vs Depop Fees (2026)',
+    subtitle:
+      'Cross-listing clothes, sneakers, or vintage? Compare your real take-home payout across eBay, Poshmark, and Depop in one click.',
+    platformIds: ['depop', 'ebay', 'poshmark'],
+    defaultPrice: 49.99,
+    defaultCost: 12,
+    defaultShip: 5,
+    verdict:
+      'Depop delivers the highest take-home profit in 2026 thanks to its 0% US/UK selling fee (only 3.3% + $0.45 payment processing). eBay sits in the middle (~13.6% + $0.40) with the largest buyer pool, while Poshmark takes a flat 20% ($2.95 under $15) in exchange for simple flat-rate USPS Priority shipping.',
+    rows: [
+      ['Selling / Commission Fee', '0% (US / UK)', '13.6% (most categories)', '20% ($2.95 under $15)'],
+      ['Payment Processing', '3.3% + $0.45', 'Included + $0.40/order', 'Included'],
+      ['Fee on a $50 Sale', '~$2.10', '~$7.20', '$10.00'],
+      ['Listing Fee', '$0.00', '$0.00 (250 free/mo)', '$0.00'],
+      ['Best Fit', 'Streetwear, Y2K, vintage fashion', 'Everything, collectibles, high-volume', 'Branded women’s/men’s fashion'],
+    ],
+    faqs: [
+      {
+        q: 'Which reselling app takes the lowest fees in 2026?',
+        a: 'Among Depop, eBay, and Poshmark, Depop takes the lowest seller fees (0% selling fee + 3.3% + $0.45 payment processing). Vinted also charges 0% seller fees.',
+      },
+      {
+        q: 'How much more do I make selling a $50 jacket on Depop vs Poshmark?',
+        a: 'On a $50 sale, Depop fees are ~$2.10 compared to Poshmark’s $10.00—meaning you keep roughly $7.90 more per order on Depop before shipping.',
+      },
+    ],
+  },
+  {
+    slug: 'shopify-vs-amazon-fba-fees',
+    title: 'Shopify vs Amazon FBA Fees (2026) — Direct Store vs Marketplace',
+    metaDescription:
+      'Compare 2026 Shopify (2.9% + $0.30) vs Amazon FBA (15% referral + FBA fulfillment) profit margins. See how much ad spend Shopify can afford vs Amazon fees.',
+    h1: 'Shopify vs Amazon FBA Fees (2026)',
+    subtitle:
+      'Compare direct-to-consumer Shopify card fees against Amazon’s 15% referral + FBA fulfillment fees to see your true break-even ad budget.',
+    platformIds: ['shopify', 'amazon'],
+    defaultPrice: 49.99,
+    defaultCost: 14,
+    defaultShip: 5,
+    verdict:
+      'Shopify’s per-order fee (2.9% + $0.30) is dramatically lower than Amazon FBA (15% + $3.22–$5.40 fulfillment)—leaving ~$9–$11 extra per $50 order that you can put toward Meta/Google ads or repeat-customer email marketing.',
+    rows: [
+      ['Platform Referral Fee', '0% (with Shopify Payments)', '15% standard (8% Electronics)'],
+      ['Payment Processing', '2.9% + $0.30 (Basic)', 'Included in referral fee'],
+      ['Fulfillment', 'Self-ship or 3PL', 'FBA starts at $3.22 – $5.40+/unit'],
+      ['Monthly Store Plan', 'From $39/mo (Basic)', '$39.99/mo (Professional)'],
+      ['Customer Ownership', '100% (emails, pixels, repeat buyers)', 'Amazon owns the customer'],
+    ],
+    faqs: [
+      {
+        q: 'How much lower are Shopify fees than Amazon FBA on a $50 product?',
+        a: 'On a $50 order, Shopify Basic takes $1.75 (2.9% + $0.30), while Amazon FBA takes $7.50 referral + ~$3.22–$5.40 fulfillment ($10.72–$12.90 total)—a ~$9 to $11 difference per order.',
+      },
+      {
+        q: 'Should beginners start on Shopify or Amazon FBA in 2026?',
+        a: 'Amazon FBA provides built-in buyer search traffic at a higher per-order fee; Shopify keeps much higher gross margin per order and builds brand equity, but requires driving your own traffic.',
+      },
+    ],
+  },
+];
+
+module.exports = { SITE, AFFILIATES, PLATFORMS, COMPARISONS };

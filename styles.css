@@ -1554,3 +1554,135 @@ a {
   background: var(--violet);
   color: #ffffff;
 }
+
+/* ===================================================
+   2026 PLATFORM COMPARISON PAGES & HOMEPAGE STRIP
+   =================================================== */
+.compare-inputs-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+@media (max-width: 780px) {
+  .compare-inputs-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
+.compare-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.compare-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 26px;
+  box-shadow: var(--shadow-platform-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.compare-card.is-winner {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 1px var(--mint), var(--shadow-platform-card);
+}
+
+.winner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--mint-soft);
+  color: var(--mint);
+}
+
+.compare-profit-big {
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-meta-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.compare-meta-row strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--violet);
+  border-radius: 18px;
+  padding: 20px 24px;
+  margin-bottom: 28px;
+}
+
+.verdict-box h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.verdict-box p {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--ink-secondary);
+  line-height: 1.65;
+}
+
+.compare-links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.compare-link-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--surface-soft);
+  border: 1.5px solid transparent;
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.compare-link-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--ink);
+  background: var(--surface);
+}
+
+.compare-link-card strong {
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--ink);
+}
+
+.compare-link-card span {
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
