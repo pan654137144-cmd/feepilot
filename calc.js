@@ -66,14 +66,20 @@
     const MODELS = [
       { id: 'vinted', name: 'Vinted', fee: () => 0 },
       { id: 'shopify', name: 'Shopify', fee: (p) => p * 0.029 + 0.3 },
+      { id: 'stripe', name: 'Stripe', fee: (p) => p * 0.029 + 0.3 },
       { id: 'depop', name: 'Depop', fee: (p) => p * 0.033 + 0.45 },
       { id: 'paypal', name: 'PayPal', fee: (p) => p * 0.0299 + 0.49 },
+      { id: 'temu', name: 'Temu', fee: (p) => p * 0.05 },
       { id: 'tiktok', name: 'TikTok', fee: (p) => p * 0.06 },
       { id: 'etsy', name: 'Etsy', fee: (p) => 0.2 + p * 0.095 + 0.25 },
       { id: 'mercari', name: 'Mercari', fee: (p) => p * 0.1 },
       { id: 'whatnot', name: 'Whatnot', fee: (p) => p * 0.109 + 0.3 },
+      { id: 'stockx', name: 'StockX', fee: (p) => p * 0.12 },
+      { id: 'grailed', name: 'Grailed', fee: (p) => p * 0.1249 + 0.49 },
       { id: 'ebay', name: 'eBay', fee: (p) => p * 0.136 + (p <= 10 ? 0.3 : 0.4) },
       { id: 'poshmark', name: 'Poshmark', fee: (p) => (p < 15 ? 2.95 : p * 0.2) },
+      { id: 'amazon', name: 'Amazon', fee: (p) => p * 0.15 + 3.22 },
+      { id: 'walmart', name: 'Walmart', fee: (p) => p * 0.15 + 3.45 },
     ];
 
     function updateHomeBento() {
@@ -162,7 +168,19 @@
       });
     });
 
-    [homePriceEl, homeCostEl, homeShipEl].forEach((el) => el.addEventListener('input', updateHomeBento));
+    [homePriceEl, homeCostEl, homeShipEl].forEach((el) => {
+      el.addEventListener('input', updateHomeBento);
+      el.addEventListener('focus', () => el.select());
+      const row = el.closest('.account-input-row');
+      if (row) {
+        row.addEventListener('click', (e) => {
+          if (e.target !== el) {
+            el.focus();
+            el.select();
+          }
+        });
+      }
+    });
     updateHomeBento();
   }
 
@@ -296,6 +314,57 @@
       });
       if (ads > 0) lines.push({ label: `Ad Spend / CPA (${extraPct}%)`, amount: ads });
       totalFees = proc + ads;
+    } else if (platform.id === 'amazon') {
+      const ref = gross * cat.rate;
+      const fba = gross > 0 ? (cat.fixed || 0) : 0;
+      const ppc = gross * (extraPct / 100);
+      lines.push({ label: `Amazon Referral (${(cat.rate * 100).toFixed(0)}%)`, amount: ref });
+      if (fba > 0) lines.push({ label: 'FBA Fulfillment Fee', amount: fba });
+      if (ppc > 0) lines.push({ label: `Amazon PPC (${extraPct}%)`, amount: ppc });
+      totalFees = ref + fba + ppc;
+    } else if (platform.id === 'stripe') {
+      let baseFee = gross > 0 ? gross * cat.rate + (cat.fixed || 0) : 0;
+      if (cat.cap && baseFee > cat.cap) baseFee = cat.cap;
+      const intl = gross * (extraPct / 100);
+      lines.push({
+        label: `Stripe Fee (${(cat.rate * 100).toFixed(1)}%${cat.fixed ? ` + $${cat.fixed.toFixed(2)}` : ''})`,
+        amount: baseFee,
+      });
+      if (intl > 0) lines.push({ label: `International / FX (${extraPct}%)`, amount: intl });
+      totalFees = baseFee + intl;
+    } else if (platform.id === 'stockx') {
+      const tx = salePrice * cat.rate;
+      const proc = salePrice * (cat.procRate || 0.03);
+      const extra = salePrice * (extraPct / 100);
+      lines.push({ label: `StockX Transaction (${(cat.rate * 100).toFixed(1)}%)`, amount: tx });
+      lines.push({ label: 'Payment Processing (3.0%)', amount: proc });
+      if (extra > 0) lines.push({ label: `Extra Buffer (${extraPct}%)`, amount: extra });
+      totalFees = tx + proc + extra;
+    } else if (platform.id === 'grailed') {
+      const comm = gross * cat.rate;
+      const proc = gross > 0 ? gross * (cat.procRate || 0.0349) + (cat.fixed || 0.49) : 0;
+      const extra = gross * (extraPct / 100);
+      lines.push({ label: 'Grailed Commission (9.0%)', amount: comm });
+      lines.push({
+        label: `Payment Processing (${((cat.procRate || 0.0349) * 100).toFixed(2)}% + $${(cat.fixed || 0.49).toFixed(2)})`,
+        amount: proc,
+      });
+      if (extra > 0) lines.push({ label: `Offer / Bump Buffer (${extraPct}%)`, amount: extra });
+      totalFees = comm + proc + extra;
+    } else if (platform.id === 'temu') {
+      const comm = gross * cat.rate;
+      const extra = gross * (extraPct / 100);
+      lines.push({ label: `Temu Commission (${(cat.rate * 100).toFixed(0)}%)`, amount: comm });
+      if (extra > 0) lines.push({ label: `Promo / Ad Spend (${extraPct}%)`, amount: extra });
+      totalFees = comm + extra;
+    } else if (platform.id === 'walmart') {
+      const ref = gross * cat.rate;
+      const wfs = gross > 0 ? (cat.fixed || 0) : 0;
+      const ads = gross * (extraPct / 100);
+      lines.push({ label: `Walmart Referral (${(cat.rate * 100).toFixed(0)}%)`, amount: ref });
+      if (wfs > 0) lines.push({ label: 'WFS Fulfillment Fee', amount: wfs });
+      if (ads > 0) lines.push({ label: `Walmart Connect Ads (${extraPct}%)`, amount: ads });
+      totalFees = ref + wfs + ads;
     }
 
     return { gross, totalFees, lines };

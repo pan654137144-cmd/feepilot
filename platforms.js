@@ -489,6 +489,276 @@ const PLATFORMS = [
       },
     ],
   },
+  {
+    slug: 'amazon-fba-fee-calculator',
+    id: 'amazon',
+    shortName: 'Amazon FBA',
+    badge: '#1 Volume',
+    color: '#ff9900',
+    title: 'Amazon FBA Fee Calculator (2026) — Referral, FBA & Profit',
+    metaDescription:
+      'Free 2026 Amazon FBA seller fee calculator. Estimate referral fees (15% standard / 8% electronics), FBA fulfillment fees, PPC ad spend, net profit, and ROI.',
+    h1: 'Amazon FBA Fee & Profit Calculator',
+    subtitle:
+      'Calculate Amazon US referral fees, estimated FBA fulfillment pick-and-pack fees, PPC ACoS %, and real net profit margin before sourcing inventory.',
+    defaults: {
+      salePrice: 39.99,
+      shippingCharged: 0,
+      itemCost: 9.5,
+      shippingCost: 1.5,
+      extraPercent: 10,
+      extraLabel: 'Amazon PPC Ad Spend / ACoS (%)',
+      extraHelp: 'Estimated PPC ad spend as % of sales (set 0 for organic-only)',
+      category: 'standard_small',
+    },
+    categories: [
+      { id: 'standard_small', label: 'Standard 15% + Small FBA ($3.22)', rate: 0.15, fixed: 3.22 },
+      { id: 'standard_large', label: 'Standard 15% + Large FBA ($5.40)', rate: 0.15, fixed: 5.4 },
+      { id: 'electronics', label: 'Consumer Electronics 8% + FBA ($4.75)', rate: 0.08, fixed: 4.75 },
+      { id: 'apparel', label: 'Apparel & Accessories 17% + FBA ($4.10)', rate: 0.17, fixed: 4.1 },
+      { id: 'fbm', label: 'FBM Self-Fulfilled (15% Referral Only)', rate: 0.15, fixed: 0 },
+    ],
+    feeRows: [
+      ['Amazon Referral Fee (Most Categories)', '15% of total sale price (8% Consumer Electronics, 17% Apparel)'],
+      ['FBA Fulfillment Fee (Small Standard)', 'Starts around $3.22 per unit'],
+      ['FBA Fulfillment Fee (Large Standard)', 'Starts around $4.75 – $5.40+ depending on weight'],
+      ['Amazon PPC / Storage Buffer', 'Optional: set your target ACoS % above'],
+    ],
+    faqs: [
+      {
+        q: 'How much does Amazon FBA take on a $40 product in 2026?',
+        a: 'On a $40 standard-category product, Amazon takes a 15% referral fee ($6.00) plus an FBA fulfillment fee (typically $3.22–$5.40 depending on size/weight), totaling roughly $9.22–$11.40 before COGS and PPC.',
+      },
+      {
+        q: 'What is the difference between FBA and FBM fees?',
+        a: 'Both FBA and FBM pay the same Amazon referral fee (usually 15%). With FBA, Amazon charges a fulfillment fee to pick, pack, and ship; with FBM, you skip the FBA fee and enter your own carrier label cost in "Your Shipping Cost".',
+      },
+    ],
+  },
+  {
+    slug: 'stripe-fee-calculator',
+    id: 'stripe',
+    shortName: 'Stripe',
+    badge: 'SaaS & Web',
+    color: '#635bff',
+    title: 'Stripe Fee Calculator (2026) — 2.9% + $0.30 & Reverse',
+    metaDescription:
+      'Free 2026 Stripe processing fee calculator. Calculate US domestic (2.9% + $0.30), international cards (+1.5%), Stripe Billing, and exact invoice totals.',
+    h1: 'Stripe Fee & Net Payout Calculator',
+    subtitle:
+      'Instantly calculate Stripe’s 2.9% + $0.30 card fee, international card surcharges, and use the Reverse Solver to know exactly how much to charge.',
+    defaults: {
+      salePrice: 100.0,
+      shippingCharged: 0,
+      itemCost: 0,
+      shippingCost: 0,
+      extraPercent: 0,
+      extraLabel: 'International / Currency Conversion (%)',
+      extraHelp: 'Add 1.5% for international cards (+1% if currency conversion is required)',
+      category: 'us_card',
+    },
+    categories: [
+      { id: 'us_card', label: 'US Standard Online Card (2.9% + $0.30)', rate: 0.029, fixed: 0.3 },
+      { id: 'manual', label: 'Manually Keyed / Virtual Terminal (3.4% + $0.30)', rate: 0.034, fixed: 0.3 },
+      { id: 'link_ach', label: 'ACH Direct Debit (0.8%, capped at $5)', rate: 0.008, fixed: 0, cap: 5 },
+      { id: 'uk_card', label: 'UK Standard Card (1.5% + £0.20)', rate: 0.015, fixed: 0.2 },
+    ],
+    feeRows: [
+      ['US Domestic Card Payments', '2.9% + $0.30 per successful charge'],
+      ['International Card Surcharge', '+1.5% additional fee'],
+      ['Currency Conversion', '+1.0% if conversion is required'],
+      ['ACH Direct Debit', '0.8% (capped at $5.00 max)'],
+    ],
+    faqs: [
+      {
+        q: 'How much does Stripe take from $100 in 2026?',
+        a: 'For a US domestic card payment of $100, Stripe charges 2.9% + $0.30 = $3.20, leaving you with $96.80 net payout.',
+      },
+      {
+        q: 'How much should I charge to receive exactly $100 after Stripe fees?',
+        a: 'Type 100 in the Reverse Target Profit box above—to net exactly $100.00 at 2.9% + $0.30, you should charge $103.30.',
+      },
+    ],
+  },
+  {
+    slug: 'stockx-fee-calculator',
+    id: 'stockx',
+    shortName: 'StockX',
+    badge: 'Sneakers',
+    color: '#006340',
+    title: 'StockX Seller Fee Calculator (2026) — Seller Levels & Payout',
+    metaDescription:
+      'Free 2026 StockX seller fee calculator. Compare Level 1 (9%) to Level 5 (7%) transaction fees, 3% payment processing, shipping, and exact net payout.',
+    h1: 'StockX Seller Fee & Payout Calculator',
+    subtitle:
+      'Calculate your exact StockX sneaker & streetwear payout across Seller Levels 1–5, plus the 3% payment processing fee and flat shipping.',
+    defaults: {
+      salePrice: 240.0,
+      shippingCharged: 0,
+      itemCost: 160.0,
+      shippingCost: 4.0,
+      extraPercent: 0,
+      extraLabel: 'Extra Promo / Tax Buffer (%)',
+      extraHelp: 'Optional % buffer (enter 0 for standard StockX ask)',
+      category: 'lvl1',
+    },
+    categories: [
+      { id: 'lvl1', label: 'Seller Level 1 (9% Fee + 3% Processing)', rate: 0.09, procRate: 0.03 },
+      { id: 'lvl2', label: 'Seller Level 2 (8.5% Fee + 3% Processing)', rate: 0.085, procRate: 0.03 },
+      { id: 'lvl3', label: 'Seller Level 3 (8% Fee + 3% Processing)', rate: 0.08, procRate: 0.03 },
+      { id: 'lvl4', label: 'Seller Level 4 (7.5% Fee + 3% Processing)', rate: 0.075, procRate: 0.03 },
+      { id: 'lvl5', label: 'Seller Level 5 (7% Fee + 3% Processing)', rate: 0.07, procRate: 0.03 },
+    ],
+    feeRows: [
+      ['Transaction Fee (Level 1 → Level 5)', '9.0% down to 7.0% based on quarterly volume'],
+      ['Payment Processing Fee', '3.0% of sale price'],
+      ['US Seller Shipping Fee', 'Typically $4.00 per item (enter in Shipping Cost)'],
+      ['Listing Fee', '$0.00 (Free to place Asks)'],
+    ],
+    faqs: [
+      {
+        q: 'What is the total StockX seller fee for a new Level 1 seller?',
+        a: 'A Level 1 seller pays 9% transaction fee + 3% payment processing = 12% total, plus flat seller shipping (typically $4 in the US).',
+      },
+      {
+        q: 'How do I lower my StockX seller fee?',
+        a: 'Selling more volume or dollar value per quarter upgrades you from Level 1 (9%) up to Level 5 (7%), saving 2% on every sneaker or collectible sold.',
+      },
+    ],
+  },
+  {
+    slug: 'grailed-fee-calculator',
+    id: 'grailed',
+    shortName: 'Grailed',
+    badge: 'Streetwear',
+    color: '#111827',
+    title: 'Grailed Fee Calculator (2026) — 9% Commission & Payout',
+    metaDescription:
+      'Free 2026 Grailed seller fee calculator. Calculate Grailed’s 9% flat commission, 3.49% + $0.49 payment processing, shipping, and real net profit.',
+    h1: 'Grailed Seller Fee & Profit Calculator',
+    subtitle:
+      'Calculate Grailed’s 9% marketplace commission plus 3.49% + $0.49 payment processing (or 4.99% international) so you price designer & vintage pieces accurately.',
+    defaults: {
+      salePrice: 120.0,
+      shippingCharged: 12.0,
+      itemCost: 45.0,
+      shippingCost: 10.0,
+      extraPercent: 0,
+      extraLabel: 'Offer / Bump Discount Buffer (%)',
+      extraHelp: 'Optional % buffer for binding offers or price drops',
+      category: 'us',
+    },
+    categories: [
+      { id: 'us', label: 'US Domestic (9% Commission + 3.49% + $0.49)', rate: 0.09, procRate: 0.0349, fixed: 0.49 },
+      { id: 'intl', label: 'International (9% Commission + 4.99% + $0.49)', rate: 0.09, procRate: 0.0499, fixed: 0.49 },
+    ],
+    feeRows: [
+      ['Grailed Commission', '9.0% of total sale (Item + Shipping)'],
+      ['Payment Processing (US Domestic)', '3.49% + $0.49'],
+      ['Payment Processing (International)', '4.99% + $0.49'],
+      ['Listing Fee', '$0.00'],
+    ],
+    faqs: [
+      {
+        q: 'How much does Grailed take from a domestic US sale?',
+        a: 'For US domestic orders, Grailed takes a 9% commission plus 3.49% + $0.49 payment processing—12.49% + $0.49 total.',
+      },
+      {
+        q: 'Does Grailed charge commission on shipping?',
+        a: 'Yes, both the 9% Grailed commission and payment processing fee are calculated on the full order total including buyer-paid shipping.',
+      },
+    ],
+  },
+  {
+    slug: 'temu-seller-fee-calculator',
+    id: 'temu',
+    shortName: 'Temu Seller',
+    badge: 'Fast Growing',
+    color: '#fb7701',
+    title: 'Temu Seller Fee Calculator (2026) — Commission & Margin',
+    metaDescription:
+      'Free 2026 Temu Local Seller fee & profit calculator. Estimate commission tiers, shipping subsidy, product COGS, ad spend, and net margin.',
+    h1: 'Temu Seller Fee & Profit Calculator',
+    subtitle:
+      'Model your Temu US/EU local seller margins—factor in category commission rates, fulfillment shipping, product COGS, and promo discounts.',
+    defaults: {
+      salePrice: 24.99,
+      shippingCharged: 0,
+      itemCost: 7.5,
+      shippingCost: 4.5,
+      extraPercent: 5,
+      extraLabel: 'Promo / Coupon / Ad Spend (%)',
+      extraHelp: 'Optional % buffer for Temu campaign discounts or ads',
+      category: 'local_low',
+    },
+    categories: [
+      { id: 'local_low', label: 'Local Seller Standard Tier (5% Commission)', rate: 0.05 },
+      { id: 'local_std', label: 'Standard Marketplace Tier (8% Commission)', rate: 0.08 },
+      { id: 'local_zero', label: 'New Seller Promo Period (0% Commission)', rate: 0 },
+    ],
+    feeRows: [
+      ['Temu Local Seller Commission', '0% promo up to 5%–8% depending on category & program'],
+      ['Listing / Monthly Store Fee', '$0.00'],
+      ['Payment Processing', 'Included in platform settlement'],
+      ['Fulfillment Shipping', 'Seller-fulfilled local warehouse label (enter in Shipping Cost)'],
+    ],
+    faqs: [
+      {
+        q: 'What fees do Temu Local Sellers pay in 2026?',
+        a: 'Temu charges $0 monthly subscription and $0 listing fees. Depending on your region and category agreement, commission typically ranges from 0% promotional rates to 5%–8%, with sellers covering local fulfillment shipping.',
+      },
+      {
+        q: 'How should I price items for Temu’s competitive marketplace?',
+        a: 'Enter your product COGS and actual local shipping cost, then use the Reverse Target Profit box to find the lowest retail price that still hits your target dollar profit per order.',
+      },
+    ],
+  },
+  {
+    slug: 'walmart-seller-fee-calculator',
+    id: 'walmart',
+    shortName: 'Walmart',
+    badge: 'US #2 Market',
+    color: '#0071dc',
+    title: 'Walmart Seller Fee Calculator (2026) — Referral, WFS & Profit',
+    metaDescription:
+      'Free 2026 Walmart Marketplace seller fee calculator. Estimate referral fees (8%–15%), WFS fulfillment fees, Walmart Connect ads, net profit, and ROI.',
+    h1: 'Walmart Seller & WFS Fee Calculator',
+    subtitle:
+      'Calculate Walmart Marketplace US referral fees ($0 monthly fee), WFS pick-and-pack fulfillment costs, Walmart Connect ad spend, and exact net margin.',
+    defaults: {
+      salePrice: 34.99,
+      shippingCharged: 0,
+      itemCost: 9.0,
+      shippingCost: 1.5,
+      extraPercent: 8,
+      extraLabel: 'Walmart Connect Ad Spend (%)',
+      extraHelp: 'Optional PPC ad budget as % of sales (set 0 for organic)',
+      category: 'standard_wfs',
+    },
+    categories: [
+      { id: 'standard_wfs', label: 'Standard 15% + WFS Small ($3.45)', rate: 0.15, fixed: 3.45 },
+      { id: 'standard_wfs_lg', label: 'Standard 15% + WFS Standard ($5.45)', rate: 0.15, fixed: 5.45 },
+      { id: 'electronics_wfs', label: 'Consumer Electronics 8% + WFS ($4.95)', rate: 0.08, fixed: 4.95 },
+      { id: 'beauty_low', label: 'Beauty / Grocery Under $10 (8% Referral)', rate: 0.08, fixed: 3.45 },
+      { id: 'self_fulfilled', label: 'Seller-Fulfilled (15% Referral Only)', rate: 0.15, fixed: 0 },
+    ],
+    feeRows: [
+      ['Walmart Referral Fee (Most Categories)', '15% of total sale price (8% Consumer Electronics & Beauty under $10)'],
+      ['WFS Fulfillment Fee (≤ 1 lb)', 'Starts at $3.45 per unit'],
+      ['WFS Fulfillment Fee (2–3 lb)', 'Starts around $4.95 – $5.45 per unit'],
+      ['Monthly / Setup Subscription Fee', '$0.00 (no monthly store fee unlike Amazon Pro)'],
+    ],
+    faqs: [
+      {
+        q: 'How much does Walmart Marketplace charge sellers in 2026?',
+        a: 'Walmart charges $0 monthly subscription fee and only takes a category referral fee (typically 15%, or 8% for consumer electronics) plus optional WFS fulfillment fees starting at $3.45.',
+      },
+      {
+        q: 'Is Walmart WFS cheaper than Amazon FBA?',
+        a: 'Walmart WFS has simpler weight-based tiers and no $39.99/month professional seller subscription, making it very competitive for mid-sized US SKUs—compare both side by side using the homepage simulator.',
+      },
+    ],
+  },
 ];
 
 module.exports = { SITE, AFFILIATES, PLATFORMS };

@@ -30,17 +30,48 @@ const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"
   <circle cx="44" cy="24" r="4.5" fill="#7b4bff"/>
 </svg>`;
 
+const POPULARITY_ORDER = [
+  'amazon',
+  'tiktok',
+  'etsy',
+  'ebay',
+  'shopify',
+  'walmart',
+  'paypal',
+  'stripe',
+  'poshmark',
+  'depop',
+  'mercari',
+  'whatnot',
+  'stockx',
+  'vinted',
+  'grailed',
+  'temu',
+];
+
+const SORTED_PLATFORMS = [...PLATFORMS].sort((a, b) => {
+  const ia = POPULARITY_ORDER.indexOf(a.id);
+  const ib = POPULARITY_ORDER.indexOf(b.id);
+  return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+});
+
 const QUICK_FEE_SUMMARY = {
+  amazon: '15% referral + FBA fee',
   tiktok: '6.0% referral · $0 listing',
   etsy: '6.5% + 3% + $0.45 total',
   ebay: '13.6% + $0.40 per order',
-  depop: '0% sell · 3.3% + $0.45',
-  whatnot: '8% + 2.9% + $0.30',
-  paypal: '2.99% + $0.49 US goods',
-  poshmark: '$2.95 (<$15) · 20% ($15+)',
-  mercari: '10% flat · $0 processing',
-  vinted: '0% seller fee · keep 100%',
   shopify: '2.9% + $0.30 Basic online',
+  walmart: '15% referral · $0 monthly',
+  paypal: '2.99% + $0.49 US goods',
+  stripe: '2.9% + $0.30 US cards',
+  poshmark: '$2.95 (<$15) · 20% ($15+)',
+  depop: '0% sell · 3.3% + $0.45',
+  mercari: '10% flat · $0 processing',
+  whatnot: '8% + 2.9% + $0.30',
+  stockx: '7%–9% + 3% processing',
+  vinted: '0% seller fee · keep 100%',
+  grailed: '9% + 3.49% + $0.49',
+  temu: '0%–8% local seller tier',
 };
 
 const PLATFORM_LOGOS = {
@@ -108,6 +139,51 @@ const PLATFORM_LOGOS = {
       <path d="M17.8 6.4c-.1-.2-.3-.3-.5-.3h-1.9c-.3-1.5-1.3-2.6-2.8-2.6-.1 0-.3 0-.4.1-.4-.5-1-.8-1.6-.8-2 0-3 2.5-3.3 3.7l-1.9.6c-.4.1-.4.2-.5.6L3.5 18.6l11.2 2.1 5.8-1.3L17.8 6.4zM12.7 6.1l-2.6.8c.3-1.1 1-2.2 2.1-2.4.3.4.5 1 .5 1.6z" fill="#ffffff"/>
     </svg>`,
   },
+  amazon: {
+    bg: '#232f3e',
+    svg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+      <path d="M14.4 13.5c-.7.5-1.6.9-2.7.9-1.6 0-2.6-.9-2.6-2.3 0-1.9 1.6-2.8 4.4-2.8h.9v4.2zm2.8 2.1V9.3c0-2.5-1.5-3.8-4.4-3.8-1.9 0-3.5.7-4.5 1.7l1.3 1.7c.7-.7 1.7-1.1 2.8-1.1 1.3 0 2 .6 2 1.8v.4h-1.3c-3.9 0-6.2 1.6-6.2 4.4 0 2.5 1.8 4.1 4.2 4.1 1.6 0 2.8-.6 3.5-1.6l.3 1.3h2.3z" fill="#ffffff"/>
+      <path d="M5.2 18.6c3.8 2.4 9.5 2.5 13.7.2" stroke="#ff9900" stroke-width="2.1" stroke-linecap="round"/>
+      <path d="M17.7 17.5l2.1.8-.9 2" stroke="#ff9900" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+  },
+  stripe: {
+    bg: '#635bff',
+    svg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+      <path d="M13.9 9.5c0-.8.7-1.2 1.8-1.2 1.5 0 3.4.5 4.9 1.3V5.5C19 4.8 17.3 4.5 15.7 4.5c-4 0-6.6 2.1-6.6 5.5 0 5.3 7.3 4.5 7.3 6.8 0 1-.8 1.3-2 1.3-1.8 0-4-.7-5.8-1.7v4.2c2 .9 4 1.3 5.8 1.3 4.1 0 6.9-2 6.9-5.5 0-5.8-7.4-4.7-7.4-6.9z" fill="#ffffff"/>
+    </svg>`,
+  },
+  stockx: {
+    bg: '#006340',
+    svg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+      <path d="M5.5 5.5l5.3 6.5-5.3 6.5h3.9l3.3-4.1 3.3 4.1h3.9l-5.3-6.5 5.3-6.5H16l-3.3 4.1-3.3-4.1H5.5z" fill="#ffffff"/>
+    </svg>`,
+  },
+  grailed: {
+    bg: '#111827',
+    svg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+      <path d="M12.3 4.8c-4.1 0-7.2 3-7.2 7.2s3 7.2 7.3 7.2c3.9 0 6.6-2.5 6.6-6.5v-1.4h-6.7v2.6h3.6c-.4 1.6-1.6 2.6-3.4 2.6-2.4 0-4.2-1.8-4.2-4.5s1.8-4.5 4.2-4.5c1.5 0 2.6.6 3.3 1.7l2.5-1.5c-1.2-1.9-3.3-2.9-6-2.9z" fill="#ffffff"/>
+    </svg>`,
+  },
+  temu: {
+    bg: '#fb7701',
+    svg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+      <path d="M4.8 6.5h14.4v3.1h-5.4V18h-3.6V9.6H4.8V6.5z" fill="#ffffff"/>
+    </svg>`,
+  },
+  walmart: {
+    bg: '#0071dc',
+    svg: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+      <g stroke="#ffc220" stroke-width="2.4" stroke-linecap="round">
+        <line x1="12" y1="3.6" x2="12" y2="7.8"/>
+        <line x1="12" y1="16.2" x2="12" y2="20.4"/>
+        <line x1="4.7" y1="7.8" x2="8.4" y2="9.9"/>
+        <line x1="15.6" y1="14.1" x2="19.3" y2="16.2"/>
+        <line x1="19.3" y1="7.8" x2="15.6" y2="9.9"/>
+        <line x1="8.4" y1="14.1" x2="4.7" y2="16.2"/>
+      </g>
+    </svg>`,
+  },
 };
 
 function renderArcGaugeSvg(prefix) {
@@ -125,11 +201,12 @@ function renderArcGaugeSvg(prefix) {
 function renderLayout({ title, description, canonicalPath, activeSlug, jsonLd, bodyHtml }) {
   const canonical = `${SITE.domain}${canonicalPath}`;
   const navItems = [
-    `<a href="/" class="${activeSlug === '' ? 'active' : ''}">Dashboard</a>`,
-    ...PLATFORMS.map(
-      (p) =>
-        `<a href="/${p.slug}/" class="${activeSlug === p.slug ? 'active' : ''}">${escapeHtml(p.shortName)}</a>`
-    ),
+    `<a href="/" class="${activeSlug === '' ? 'active' : ''}"><span class="nav-pill-icon" style="background:#0b0e14"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2" fill="#fff"/><rect x="14" y="3" width="7" height="7" rx="2" fill="#fff"/><rect x="3" y="14" width="7" height="7" rx="2" fill="#fff"/><rect x="14" y="14" width="7" height="7" rx="2" fill="#7b4bff"/></svg></span><span>Dashboard</span></a>`,
+    ...SORTED_PLATFORMS.map((p) => {
+      const logo = PLATFORM_LOGOS[p.id] || { bg: p.color, svg: p.shortName.slice(0, 2) };
+      const borderStyle = logo.border ? `;border:${logo.border}` : '';
+      return `<a href="/${p.slug}/" class="${activeSlug === p.slug ? 'active' : ''}"><span class="nav-pill-icon" style="background:${logo.bg}${borderStyle}">${logo.svg}</span><span>${escapeHtml(p.shortName)}</span></a>`;
+    }),
   ].join('');
 
   return `<!DOCTYPE html>
@@ -154,7 +231,7 @@ function renderLayout({ title, description, canonicalPath, activeSlug, jsonLd, b
     <div class="header-inner">
       <div class="header-top-row">
         <a class="brand" href="/">
-          <span class="brand-mark"><img src="/favicon.svg?v=${BUILD_VER}" alt="${escapeHtml(SITE.name)}" width="24" height="24" /></span>
+          <span class="brand-mark"><img src="/favicon.svg?v=${BUILD_VER}" alt="${escapeHtml(SITE.name)}" width="30" height="30" /></span>
           <span>${escapeHtml(SITE.name)}</span>
         </a>
         <div class="header-actions">
@@ -188,7 +265,7 @@ function renderLayout({ title, description, canonicalPath, activeSlug, jsonLd, b
 }
 
 function buildHomePage() {
-  const cards = PLATFORMS.map(
+  const cards = SORTED_PLATFORMS.map(
     (p) => {
       const logo = PLATFORM_LOGOS[p.id] || { bg: p.color, svg: p.shortName.slice(0, 2) };
       const borderStyle = logo.border ? `;border:${logo.border}` : '';
@@ -221,7 +298,7 @@ function buildHomePage() {
   const bodyHtml = `
     <div class="dash-top">
       <h1>Seller Profit Dashboard</h1>
-      <a href="/tiktok-shop-fee-calculator/" class="cta-black">+ New calculation</a>
+      <a href="#calculators" class="cta-black">Choose a platform ↓</a>
     </div>
 
     <div class="toolbar-row">
@@ -333,7 +410,7 @@ function buildHomePage() {
       <div class="bento-card spark-card">
         <div class="bento-card-head">
           <h2 class="bento-card-title">Avg. margin</h2>
-          <span class="pill-mini">10 platforms</span>
+          <span class="pill-mini">16 platforms</span>
         </div>
         <div class="spark-body">
           <div>
@@ -366,29 +443,48 @@ function buildHomePage() {
       </div>
     </section>
 
-    <!-- Full-Width Visual Banner -->
-    <section class="promo-banner" aria-label="2026 Marketplace Fee Intelligence">
-      <img class="promo-banner-img" src="/assets/banner.jpg" alt="Modern fintech profit dashboard visual" />
-      <div class="promo-banner-scrim"></div>
-      <div class="promo-banner-content">
-        <span class="promo-kicker">✦ 2026 Seller Profit Engine</span>
-        <h2>Stop guessing marketplace fees. Price every item for real profit.</h2>
-        <p>Instant fee breakdowns, reverse target-profit pricing, and zero server tracking across 6 top US &amp; global marketplaces.</p>
-        <div class="promo-stats">
-          <div class="promo-stat"><strong>10</strong><span>Platforms</span></div>
-          <div class="promo-stat"><strong>100%</strong><span>Free &amp; Local</span></div>
-          <div class="promo-stat"><strong>0.1s</strong><span>Live Math</span></div>
-        </div>
-      </div>
-    </section>
-
-    <div class="section-head">
+    <div class="section-head" id="calculators">
       <h2>Marketplace Calculators</h2>
-      <span>10 full-featured 2026 fee calculators with reverse target pricing</span>
+      <span>16 full-featured 2026 fee calculators sorted by popularity</span>
     </div>
 
     <section class="platform-grid" aria-label="Available Calculators">
       ${cards}
+    </section>
+
+    <!-- Full-Width Clean Vector Banner (Zero Shadow) -->
+    <section class="promo-banner" aria-label="2026 Marketplace Fee Intelligence">
+      <div class="promo-banner-content">
+        <span class="promo-kicker">✦ 2026 Seller Profit Engine</span>
+        <h2>Know your real profit in seconds.</h2>
+        <p>Instant fee math &amp; reverse pricing across 16 top marketplaces.</p>
+        <div class="promo-stats">
+          <div class="promo-stat promo-stat-free"><strong>$0</strong><span>100% Free Forever</span></div>
+          <div class="promo-stat"><strong>16</strong><span>Top Platforms</span></div>
+          <div class="promo-stat"><strong>0.1s</strong><span>Instant Math</span></div>
+        </div>
+      </div>
+      <div class="promo-visual" aria-hidden="true">
+        <div class="promo-glass-stack">
+          <div class="promo-card-head">
+            <span>Net Margin Snapshot</span>
+            <span class="promo-pill-green">+24.8% vs avg</span>
+          </div>
+          <div class="promo-big-num">$1,482.50</div>
+          <div class="promo-mini-bars">
+            <span style="height:42%"></span>
+            <span style="height:58%"></span>
+            <span class="hi-g" style="height:70%"></span>
+            <span class="hi-c" style="height:82%"></span>
+            <span class="hi-v" style="height:96%"></span>
+            <span style="height:64%"></span>
+          </div>
+          <div class="promo-card-foot">
+            <span>16 verified 2026 fee tables</span>
+            <span>Reverse solver ready</span>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="content-section">
@@ -414,6 +510,11 @@ function buildHomePage() {
             <tr><td><a href="/mercari-fee-calculator/"><strong>Mercari (US)</strong></a></td><td>10.0%</td><td>Included</td><td>$0.00</td></tr>
             <tr><td><a href="/vinted-fee-calculator/"><strong>Vinted</strong></a></td><td>0%</td><td>$0.00</td><td>$0.00</td></tr>
             <tr><td><a href="/shopify-fee-calculator/"><strong>Shopify (Basic)</strong></a></td><td>0%</td><td>2.9% + $0.30</td><td>Plan</td></tr>
+            <tr><td><a href="/amazon-fba-fee-calculator/"><strong>Amazon FBA (US)</strong></a></td><td>15.0% (8% Elec.)</td><td>Included + FBA</td><td>$0.00 / Pro</td></tr>
+            <tr><td><a href="/stripe-fee-calculator/"><strong>Stripe (US Card)</strong></a></td><td>—</td><td>2.9% + $0.30</td><td>$0.00</td></tr>
+            <tr><td><a href="/stockx-fee-calculator/"><strong>StockX (Lvl 1–5)</strong></a></td><td>7.0% – 9.0%</td><td>3.0%</td><td>$0.00</td></tr>
+            <tr><td><a href="/grailed-fee-calculator/"><strong>Grailed (US)</strong></a></td><td>9.0%</td><td>3.49% + $0.49</td><td>$0.00</td></tr>
+            <tr><td><a href="/temu-seller-fee-calculator/"><strong>Temu Local Seller</strong></a></td><td>0% – 8.0%</td><td>Included</td><td>$0.00</td></tr>
           </tbody>
         </table>
       </div>
@@ -494,7 +595,7 @@ function buildPlatformPage(p) {
     )
     .join('');
 
-  const related = PLATFORMS.filter((other) => other.slug !== p.slug)
+  const related = SORTED_PLATFORMS.filter((other) => other.slug !== p.slug)
     .map(
       (other) =>
         `<a class="related-pill" href="/${other.slug}/">${escapeHtml(other.shortName)} Fee Calculator</a>`
@@ -504,7 +605,7 @@ function buildPlatformPage(p) {
   const bodyHtml = `
     <div class="dash-top">
       <h1>${escapeHtml(p.h1)}</h1>
-      <a href="/" class="cta-black">← Compare all 10</a>
+      <a href="/" class="cta-black">← Compare all 15</a>
     </div>
 
     <div class="toolbar-row">
@@ -773,7 +874,7 @@ Sitemap: ${SITE.domain}/sitemap.xml
 
 function copyAssets() {
   ensureDir(path.join(DIST, 'assets'));
-  for (const file of ['styles.css', 'calc.js', 'banner.jpg']) {
+  for (const file of ['styles.css', 'calc.js']) {
     fs.copyFileSync(path.join(ASSETS, file), path.join(DIST, 'assets', file));
   }
 }
