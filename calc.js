@@ -1,4 +1,281 @@
 (() => {
+  // ==========================================
+  // SILKY SCROLL-TRIGGERED REVEAL ENGINE
+  // (Homepage + 16 Calculator Pages + 5 Comparison Pages)
+  // ==========================================
+  function initScrollReveal() {
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || typeof IntersectionObserver === 'undefined') return;
+
+    const groups = [
+      // First-screen header & toolbar (staggered entrance right on load)
+      { selector: '.dash-top', variant: 'reveal-soft', base: 0, step: 0, maxMod: 1, immediate: true },
+      { selector: '.toolbar-row', variant: 'reveal-soft', base: 110, step: 0, maxMod: 1, immediate: true },
+      { selector: '.section-head', variant: 'reveal-soft', base: 0, step: 90, maxMod: 3 },
+      // Homepage first-screen 5 bento cards (unmistakable choreographed wave)
+      { selector: '.bento-hero > .bento-card', variant: '', base: 180, step: 120, maxMod: 5, immediate: true },
+      // Secondary calculator first-screen left & right cards
+      { selector: '.calc-layout > .bento-card', variant: '', base: 180, step: 160, maxMod: 2, immediate: true },
+      // Comparison page first-screen inputs & side-by-side cards
+      { selector: '.compare-inputs-bar', variant: 'reveal-soft', base: 130, step: 0, maxMod: 1, immediate: true },
+      { selector: '.compare-cards-grid > .compare-card', variant: '', base: 240, step: 140, maxMod: 3, immediate: true },
+      { selector: '.verdict-box', variant: 'reveal-zoom', base: 0, step: 80, maxMod: 1 },
+      // 16 Platform cards (clear left-then-right wave per row)
+      { selector: '.platform-grid > .platform-card', variant: '', base: 0, step: 150, maxMod: 2 },
+      // Dark promo banner & Savings carousel
+      { selector: '.promo-banner', variant: 'reveal-zoom', base: 0, step: 0, maxMod: 1 },
+      { selector: '.marquee-section', variant: 'reveal-zoom', base: 0, step: 0, maxMod: 1 },
+      // Bottom tables, guides & comparison links
+      { selector: '.content-section', variant: '', base: 0, step: 80, maxMod: 2 },
+      { selector: '.compare-links-grid > .compare-link-card', variant: '', base: 0, step: 110, maxMod: 3 },
+      { selector: '.faq-item', variant: 'reveal-soft', base: 0, step: 95, maxMod: 4 },
+      { selector: '.partner-grid > .partner-card', variant: '', base: 0, step: 110, maxMod: 3 },
+    ];
+
+    const targets = [];
+    const seen = new Set();
+
+    groups.forEach(({ selector, variant, base = 0, step, maxMod, immediate = false }) => {
+      const els = Array.from(document.querySelectorAll(selector));
+      els.forEach((el, idx) => {
+        if (seen.has(el)) return;
+        // Skip hidden mobile extra cards until expanded
+        if (window.getComputedStyle(el).display === 'none') return;
+        seen.add(el);
+        const delay = base + (idx % maxMod) * step;
+        el.classList.add('reveal-ready');
+        if (variant) el.classList.add(variant);
+        el.style.setProperty('--reveal-delay', `${delay}ms`);
+        el.dataset.revealDelay = String(delay);
+        if (immediate) el.dataset.revealImmediate = '1';
+        if (el.classList.contains('promo-banner')) {
+          el.classList.add('promo-anim-wait');
+        }
+        targets.push(el);
+      });
+    });
+
+    if (!targets.length) return;
+
+    // Universal count-up roller for any static/revealed big number text (e.g. "$1,482.50", "+$7.90", "100%", "16", "0.1s")
+    function rollTextNumberFromZero(el, duration = 950, startDelay = 120) {
+      if (!el || el.dataset.rolledOnce === '1') return;
+      const raw = (el.textContent || '').trim();
+      const m = raw.match(/^([^0-9-]*)(-?[0-9][0-9,]*(?:\.[0-9]+)?)(.*)$/);
+      if (!m) return;
+      const prefix = m[1];
+      const numStr = m[2];
+      const suffix = m[3];
+      const target = parseFloat(numStr.replace(/,/g, ''));
+      if (!Number.isFinite(target) || target === 0) return;
+      const useComma = numStr.includes(',');
+      const decMatch = numStr.match(/\.([0-9]+)$/);
+      const decimals = decMatch ? decMatch[1].length : 0;
+      el.dataset.rolledOnce = '1';
+
+      const formatVal = (val) => {
+        const fixed = val.toFixed(decimals);
+        if (!useComma) return `${prefix}${fixed}${suffix}`;
+        const parts = fixed.split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return `${prefix}${parts.join('.')}${suffix}`;
+      };
+
+      el.textContent = formatVal(0);
+      setTimeout(() => {
+        const start = performance.now();
+        const tick = (now) => {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 4); // Smooth quartic ease-out
+          el.textContent = formatVal(target * eased);
+          if (t < 1) requestAnimationFrame(tick);
+          else el.textContent = raw;
+        };
+        requestAnimationFrame(tick);
+      }, startDelay);
+    }
+
+    function revealEl(el) {
+      if (el.dataset.revealed === '1') return;
+      el.dataset.revealed = '1';
+      el.classList.add('is-revealed');
+      const delay = parseInt(el.dataset.revealDelay || '0', 10);
+
+      if (el.classList.contains('promo-banner')) {
+        el.classList.remove('promo-anim-wait');
+        el.classList.add('promo-revealed');
+        el.querySelectorAll('.promo-big-num, .promo-stat strong').forEach((n, idx) => {
+          rollTextNumberFromZero(n, 1050, delay + 140 + idx * 90);
+        });
+      }
+      if (el.classList.contains('platform-card')) {
+        const liveNum = el.querySelector('.live-card-profit strong');
+        if (liveNum) rollTextNumberFromZero(liveNum, 860, delay + 120);
+      }
+      if (el.classList.contains('marquee-section')) {
+        const activeBig = el.querySelector('.marquee-card.is-active .marquee-big-num');
+        if (activeBig) rollTextNumberFromZero(activeBig, 980, delay + 180);
+      }
+      if (el.classList.contains('spark-card')) {
+        el.querySelectorAll('.spark-svg path.spark-draw-wait').forEach((p) => {
+          p.classList.remove('spark-draw-wait');
+          p.classList.add('spark-draw-run');
+        });
+      }
+      setTimeout(() => {
+        el.classList.remove('reveal-ready', 'reveal-soft', 'reveal-zoom', 'is-revealed');
+        el.style.removeProperty('--reveal-delay');
+      }, delay + 980);
+    }
+
+    // Prepare sparkline stroke self-drawing
+    document.querySelectorAll('.spark-card .spark-svg path[fill="none"]').forEach((p) => {
+      p.classList.add('spark-draw-wait');
+    });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            revealEl(entry.target);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.02,
+        rootMargin: '0px 0px -36px 0px',
+      }
+    );
+
+    // Double-rAF so initial hidden state paints first, then first-screen modules immediately play their choreographed wave
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        targets.forEach((el) => {
+          if (el.dataset.revealImmediate === '1') {
+            revealEl(el);
+          } else {
+            observer.observe(el);
+          }
+        });
+      });
+    });
+
+    // Safety fallback: reveal anything already scrolled past on fast fling
+    let scrollTick = null;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (scrollTick) return;
+        scrollTick = setTimeout(() => {
+          scrollTick = null;
+          const vh = window.innerHeight || 800;
+          targets.forEach((el) => {
+            if (el.dataset.revealed === '1') return;
+            const rect = el.getBoundingClientRect();
+            if (rect.top < vh - 24) {
+              revealEl(el);
+              observer.unobserve(el);
+            }
+          });
+        }, 120);
+      },
+      { passive: true }
+    );
+  }
+
+  initScrollReveal();
+
+  // ==========================================
+  // TOP SCROLL PROGRESS BAR + 3D CARD TILT
+  // ==========================================
+  const prefersReducedMotion =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!prefersReducedMotion) {
+    const prog = document.createElement('div');
+    prog.className = 'scroll-progress-bar';
+    document.body.appendChild(prog);
+    const updateProgress = () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
+      prog.style.width = `${pct.toFixed(2)}%`;
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    // Subtle 3D tilt on virtual card stack (desktop hover)
+    const vWrap = document.querySelector('.virtual-card-wrap');
+    if (vWrap && window.innerWidth > 720) {
+      const vPurple = vWrap.querySelector('.vcard-purple');
+      const vGlass = vWrap.querySelector('.vcard-glass');
+      vWrap.addEventListener('mousemove', (e) => {
+        const r = vWrap.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        if (vPurple) vPurple.style.transform = `rotateY(${x * 9}deg) rotateX(${-y * 7}deg) translate3d(${x * 4}px, ${y * 3}px, 0)`;
+        if (vGlass) vGlass.style.transform = `rotateY(${x * 12}deg) rotateX(${-y * 9}deg) translate3d(${x * 7}px, ${y * 5}px, 14px)`;
+      });
+      vWrap.addEventListener('mouseleave', () => {
+        if (vPurple) vPurple.style.transform = '';
+        if (vGlass) vGlass.style.transform = '';
+      });
+    }
+  }
+
+  // Smooth rolling number helper (syncs with card entrance delay on first paint, rolls smoothly on updates)
+  const animTimers = new WeakMap();
+  const animDelays = new WeakMap();
+  function animateNumber(el, target, formatter, duration = 420) {
+    if (!el) return;
+    if (prefersReducedMotion || !Number.isFinite(target)) {
+      el.textContent = formatter(target);
+      el.dataset.animVal = String(target);
+      return;
+    }
+    const hasPrev = el.dataset.animVal !== undefined;
+    const prev = hasPrev ? parseFloat(el.dataset.animVal) : 0;
+    const runDuration = hasPrev ? duration : 1050; // Dramatic 0 -> value count-up synced with first-screen entrance
+    if (hasPrev && Math.abs(prev - target) < 0.005) {
+      el.textContent = formatter(target);
+      el.dataset.animVal = String(target);
+      return;
+    }
+    const prevRaf = animTimers.get(el);
+    if (prevRaf) cancelAnimationFrame(prevRaf);
+    const prevDelay = animDelays.get(el);
+    if (prevDelay) clearTimeout(prevDelay);
+
+    const cardHost = !hasPrev ? el.closest('[data-reveal-delay]') : null;
+    const startDelay = cardHost ? parseInt(cardHost.dataset.revealDelay || '0', 10) + 120 : 0;
+
+    const beginRoll = () => {
+      const start = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / runDuration);
+        const eased = 1 - Math.pow(1 - t, 4);
+        const cur = prev + (target - prev) * eased;
+        el.textContent = formatter(cur);
+        if (t < 1) {
+          animTimers.set(el, requestAnimationFrame(step));
+        } else {
+          el.textContent = formatter(target);
+          el.dataset.animVal = String(target);
+        }
+      };
+      animTimers.set(el, requestAnimationFrame(step));
+    };
+
+    el.dataset.animVal = String(target);
+    if (startDelay > 0) {
+      el.textContent = formatter(0);
+      animDelays.set(el, setTimeout(beginRoll, startDelay));
+    } else {
+      beginRoll();
+    }
+  }
+
   // Theme toggle (persisted)
   const themeBtn = document.getElementById('theme-toggle');
 
@@ -58,17 +335,32 @@
     const l2 = Math.max(8, (b / total) * usable);
     const l3 = Math.max(8, (c / total) * usable);
 
-    if (seg1El) {
-      seg1El.setAttribute('stroke-dasharray', `${l1} 800`);
-      seg1El.setAttribute('stroke-dashoffset', '0');
-    }
-    if (seg2El) {
-      seg2El.setAttribute('stroke-dasharray', `${l2} 800`);
-      seg2El.setAttribute('stroke-dashoffset', `${-(l1 + gap)}`);
-    }
-    if (seg3El) {
-      seg3El.setAttribute('stroke-dasharray', `${l3} 800`);
-      seg3El.setAttribute('stroke-dashoffset', `${-(l1 + l2 + gap * 2)}`);
+    const applyStrokes = () => {
+      if (seg1El) {
+        seg1El.setAttribute('stroke-dasharray', `${l1} 800`);
+        seg1El.setAttribute('stroke-dashoffset', '0');
+      }
+      if (seg2El) {
+        seg2El.setAttribute('stroke-dasharray', `${l2} 800`);
+        seg2El.setAttribute('stroke-dashoffset', `${-(l1 + gap)}`);
+      }
+      if (seg3El) {
+        seg3El.setAttribute('stroke-dasharray', `${l3} 800`);
+        seg3El.setAttribute('stroke-dashoffset', `${-(l1 + l2 + gap * 2)}`);
+      }
+    };
+
+    if (seg1El && !seg1El.dataset.arcInit && !prefersReducedMotion) {
+      seg1El.dataset.arcInit = '1';
+      [seg1El, seg2El, seg3El].filter(Boolean).forEach((el) => {
+        el.setAttribute('stroke-dasharray', '0 800');
+        el.setAttribute('stroke-dashoffset', '0');
+      });
+      const host = seg1El.closest('[data-reveal-delay]');
+      const arcDelay = host ? parseInt(host.dataset.revealDelay || '0', 10) + 160 : 120;
+      setTimeout(() => requestAnimationFrame(applyStrokes), arcDelay);
+    } else {
+      applyStrokes();
     }
   }
 
@@ -127,7 +419,7 @@
         const bEl = document.getElementById(`cmp-badge-${item.id}`);
         const isWin = item.profit === maxProfit && price > 0;
         if (card) card.classList.toggle('is-winner', isWin);
-        if (pEl) pEl.textContent = fmt(item.profit);
+        if (pEl) animateNumber(pEl, item.profit, fmt, 420);
         if (fEl) fEl.textContent = fmt(item.fee);
         if (mEl) mEl.textContent = `${item.margin.toFixed(1)}%`;
         if (bEl) {
@@ -185,6 +477,58 @@
       });
     }
 
+    const carouselNumTimers = new WeakMap();
+    cards.forEach((c) => {
+      const n = c.querySelector('.marquee-big-num');
+      if (n) n.dataset.origNum = n.textContent.trim();
+    });
+
+    function animateCarouselNumber(card) {
+      if (!card || prefersReducedMotion) return;
+      const el = card.querySelector('.marquee-big-num');
+      if (!el || !el.dataset.origNum) return;
+      const raw = el.dataset.origNum;
+      const m = raw.match(/^([^0-9-]*)(-?[0-9][0-9,]*(?:\.[0-9]+)?)(.*)$/);
+      if (!m) return;
+      const prefix = m[1];
+      const numStr = m[2];
+      const suffix = m[3];
+      const target = parseFloat(numStr.replace(/,/g, ''));
+      if (!Number.isFinite(target) || target === 0) return;
+      const useComma = numStr.includes(',');
+      const decMatch = numStr.match(/\.([0-9]+)$/);
+      const decimals = decMatch ? decMatch[1].length : 0;
+
+      const prevRaf = carouselNumTimers.get(el);
+      if (prevRaf) cancelAnimationFrame(prevRaf);
+
+      const formatVal = (val) => {
+        const fixed = val.toFixed(decimals);
+        if (!useComma) return `${prefix}${fixed}${suffix}`;
+        const parts = fixed.split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return `${prefix}${parts.join('.')}${suffix}`;
+      };
+
+      el.classList.remove('num-pop');
+      void el.offsetWidth;
+      el.classList.add('num-pop');
+
+      const duration = 840;
+      const start = performance.now();
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 4);
+        el.textContent = formatVal(target * eased);
+        if (t < 1) {
+          carouselNumTimers.set(el, requestAnimationFrame(tick));
+        } else {
+          el.textContent = raw;
+        }
+      };
+      carouselNumTimers.set(el, requestAnimationFrame(tick));
+    }
+
     function applyPos(animate = true) {
       const vpW = viewport.clientWidth;
       const cardW = cards[0] ? cards[0].offsetWidth : 540;
@@ -194,10 +538,24 @@
       const x = centerOffset - index * step;
 
       carouselTrack.classList.toggle('no-transition', !animate);
-      cards.forEach((c, i) => c.classList.toggle('is-active', i === index));
+      cards.forEach((c, i) => {
+        const active = i === index;
+        c.classList.toggle('is-active', active);
+        if (!active) {
+          const n = c.querySelector('.marquee-big-num');
+          if (n && n.dataset.origNum) n.textContent = n.dataset.origNum;
+        }
+      });
       const activeDot = ((index % count) + count) % count;
       dots.forEach((d, i) => d.classList.toggle('active', i === activeDot));
       carouselTrack.style.transform = `translate3d(${x}px, 0, 0)`;
+
+      if (animate && cards[index]) {
+        animateCarouselNumber(cards[index]);
+      } else if (cards[index]) {
+        const n = cards[index].querySelector('.marquee-big-num');
+        if (n && n.dataset.origNum) n.textContent = n.dataset.origNum;
+      }
     }
 
     function normalizeIfNeeded() {
@@ -350,14 +708,14 @@
       const vcardPrice = document.getElementById('vcard-price');
       const vcardBestName = document.getElementById('vcard-best-name');
       const homeGrossOut = document.getElementById('home-gross-out');
-      if (vcardProfit) vcardProfit.textContent = fmt(best.profit);
+      if (vcardProfit) animateNumber(vcardProfit, best.profit, fmt, 360);
       if (vcardPrice) vcardPrice.textContent = `Sale ${fmt(price)}`;
       if (vcardBestName) vcardBestName.textContent = best.name;
-      if (homeGrossOut) homeGrossOut.textContent = fmt(best.profit);
+      if (homeGrossOut) animateNumber(homeGrossOut, best.profit, fmt, 320);
 
       // Update middle-top 3 bar columns (Top 3 platforms)
       const bestTopVal = document.getElementById('bento-best-val');
-      if (bestTopVal) bestTopVal.textContent = best.profit.toFixed(2);
+      if (bestTopVal) animateNumber(bestTopVal, best.profit, (v) => v.toFixed(2), 360);
       const top3 = [results[0], results[Math.floor(results.length / 2)], results[results.length - 1]]; // Best, Mid, Highest-fee comparison
       const maxP = Math.max(...top3.map((x) => Math.max(x.profit, 1)), 1);
       top3.forEach((item, i) => {
@@ -368,13 +726,21 @@
         if (lblEl) lblEl.textContent = item.name;
         if (barEl) {
           const h = Math.max(24, Math.round((Math.max(0, item.profit) / maxP) * 78));
-          barEl.style.height = `${h}px`;
+          if (!barEl.dataset.barInit && !prefersReducedMotion) {
+            barEl.dataset.barInit = '1';
+            barEl.style.height = '8px';
+            const host = barEl.closest('[data-reveal-delay]');
+            const barDelay = (host ? parseInt(host.dataset.revealDelay || '0', 10) : 200) + 160 + i * 90;
+            setTimeout(() => { barEl.style.height = `${h}px`; }, barDelay);
+          } else {
+            barEl.style.height = `${h}px`;
+          }
         }
       });
 
       // Update right-top 240° Open Arc Gauge
       const gaugeVal = document.getElementById('home-gauge-val');
-      if (gaugeVal) gaugeVal.textContent = best.profit.toFixed(2);
+      if (gaugeVal) animateNumber(gaugeVal, best.profit, (v) => v.toFixed(2), 380);
       updateArcGauge(
         document.getElementById('home-arc-1'),
         document.getElementById('home-arc-2'),
@@ -388,13 +754,13 @@
       const avgMargin = results.reduce((s, r) => s + r.margin, 0) / results.length;
       const avgMarginEl = document.getElementById('home-avg-margin');
       const avgBadgeEl = document.getElementById('home-avg-badge');
-      if (avgMarginEl) avgMarginEl.textContent = `${avgMargin.toFixed(1)}%`;
+      if (avgMarginEl) animateNumber(avgMarginEl, avgMargin, (v) => `${v.toFixed(1)}%`, 360);
       if (avgBadgeEl) avgBadgeEl.textContent = `↑ Best ${best.margin.toFixed(1)}%`;
 
       // Update bottom-right Electric Violet Savings card
       const violetSaveEl = document.getElementById('home-violet-save');
       const violetDescEl = document.getElementById('home-violet-desc');
-      if (violetSaveEl) violetSaveEl.textContent = fmt(savings);
+      if (violetSaveEl) animateNumber(violetSaveEl, savings, fmt, 360);
       if (violetDescEl) violetDescEl.textContent = `${best.name} vs ${worst.name}`;
 
       // Update live profit preview inside the 6 big cards below!
@@ -645,10 +1011,14 @@
     const margin = gross > 0 ? (netProfit / gross) * 100 : 0;
     const roi = totalCost > 0 ? (netProfit / totalCost) * 100 : 0;
 
-    if (gaugeValEl) gaugeValEl.textContent = netProfit.toFixed(2);
-    marginEl.textContent = `${margin.toFixed(1)}%`;
-    roiEl.textContent = totalCost > 0 ? `${roi.toFixed(0)}%` : '—';
-    totalFeesKpiEl.textContent = fmt(totalFees);
+    if (gaugeValEl) animateNumber(gaugeValEl, netProfit, (v) => v.toFixed(2), 340);
+    animateNumber(marginEl, margin, (v) => `${v.toFixed(1)}%`, 320);
+    if (totalCost > 0) animateNumber(roiEl, roi, (v) => `${v.toFixed(0)}%`, 320);
+    else {
+      roiEl.textContent = '—';
+      delete roiEl.dataset.animVal;
+    }
+    animateNumber(totalFeesKpiEl, totalFees, fmt, 320);
 
     const mspVal = document.getElementById('msp-val');
     const mspMargin = document.getElementById('msp-margin');
