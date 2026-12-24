@@ -303,10 +303,10 @@ function buildHomePage() {
 
     <div class="toolbar-row">
       <div class="chip-group">
-        <button type="button" class="soft-chip home-preset" data-price="24.99" data-cost="7">$24.99 Order</button>
-        <button type="button" class="soft-chip home-preset active" data-price="49.99" data-cost="15">$49.99 Order</button>
-        <button type="button" class="soft-chip home-preset" data-price="99.00" data-cost="32">$99.00 Order</button>
-        <button type="button" class="soft-chip home-preset" data-price="199.00" data-cost="65">$199.00 Order</button>
+        <button type="button" class="soft-chip home-preset" data-price="24.99" data-cost="7">$24.99<span class="hide-mobile"> Order</span></button>
+        <button type="button" class="soft-chip home-preset active" data-price="49.99" data-cost="15">$49.99<span class="hide-mobile"> Order</span></button>
+        <button type="button" class="soft-chip home-preset" data-price="99.00" data-cost="32">$99<span class="hide-mobile">.00 Order</span></button>
+        <button type="button" class="soft-chip home-preset" data-price="199.00" data-cost="65">$199<span class="hide-mobile">.00 Order</span></button>
       </div>
       <span class="toolbar-hint">2026 Verified Fee Rates · 100% Local</span>
     </div>
@@ -342,15 +342,15 @@ function buildHomePage() {
           <div class="account-rows">
             <div class="account-input-row">
               <label for="home-price">Item sale price</label>
-              <div class="account-input-box"><span>$</span><input id="home-price" type="number" step="1" min="0" value="49.99" /></div>
+              <div class="account-input-box"><span>$</span><input id="home-price" type="number" inputmode="decimal" step="1" min="0" value="49.99" /></div>
             </div>
             <div class="account-input-row">
               <label for="home-cost">Product cost (COGS)</label>
-              <div class="account-input-box"><span>$</span><input id="home-cost" type="number" step="1" min="0" value="15" /></div>
+              <div class="account-input-box"><span>$</span><input id="home-cost" type="number" inputmode="decimal" step="1" min="0" value="15" /></div>
             </div>
             <div class="account-input-row">
               <label for="home-ship">Shipping cost</label>
-              <div class="account-input-box"><span>$</span><input id="home-ship" type="number" step="0.5" min="0" value="5" /></div>
+              <div class="account-input-box"><span>$</span><input id="home-ship" type="number" inputmode="decimal" step="0.5" min="0" value="5" /></div>
             </div>
           </div>
         </div>
@@ -443,6 +443,11 @@ function buildHomePage() {
       </div>
     </section>
 
+    <button type="button" class="mobile-more-btn" id="mobile-insights-toggle" aria-expanded="false">
+      <span>More Profit Charts &amp; Spread</span>
+      <span class="mmb-arrow">▾</span>
+    </button>
+
     <div class="section-head" id="calculators">
       <h2>Marketplace Calculators</h2>
       <span>16 full-featured 2026 fee calculators sorted by popularity</span>
@@ -487,10 +492,107 @@ function buildHomePage() {
       </div>
     </section>
 
+    <!-- Smooth Eased Right-to-Left Oversized Seller Savings Carousel -->
+    <section class="marquee-section" id="savings-carousel" aria-label="2026 Real Seller Savings Scenarios">
+      <div class="section-head" style="margin-bottom:20px">
+        <h2>Real ${SITE.year} Seller Savings</h2>
+        <span>Verified cross-platform fee math · Auto-glides or click arrows to browse</span>
+      </div>
+      <div class="carousel-stage">
+        <button type="button" class="carousel-btn carousel-prev" id="carousel-prev" aria-label="Previous card">←</button>
+        <div class="marquee-viewport">
+          <div class="marquee-track" id="carousel-track">
+          ${(() => {
+            const slides = [
+              {
+                tag: 'Reselling · $50 Vintage Jacket',
+                bigNum: '+$7.90',
+                subHead: 'more net profit per order',
+                detail: 'Depop charges 0% selling fee ($2.10 processing) vs Poshmark’s flat 20% ($10.00) on a $50 sale.',
+                pill: 'Depop vs Poshmark',
+                href: '/ebay-vs-poshmark-vs-depop-fees/',
+                accent: '#ff2300',
+              },
+              {
+                tag: 'Creator Merch · $40 Order',
+                bigNum: '+$1.85',
+                subHead: 'saved on every single sale',
+                detail: 'TikTok Shop’s 6% all-in US referral ($2.40) beats Etsy’s 6.5% + 3% + $0.45 (~$4.25) before ads.',
+                pill: 'TikTok vs Etsy',
+                href: '/tiktok-shop-vs-etsy-fees/',
+                accent: '#0b0e14',
+              },
+              {
+                tag: 'Freelance & SaaS · $100 Invoice',
+                bigNum: '$280',
+                subHead: 'saved per 1,000 invoices',
+                detail: 'Stripe US cards (2.9% + $0.30 = $3.20) save $0.28 per $100 vs PayPal Goods & Services ($3.48).',
+                pill: 'Stripe vs PayPal',
+                href: '/stripe-vs-paypal-fees/',
+                accent: '#635bff',
+              },
+              {
+                tag: 'DTC Brand · $50 Product',
+                bigNum: '+$9.50',
+                subHead: 'extra margin for ad spend',
+                detail: 'Shopify Basic (2.9% + $0.30 = $1.75) vs Amazon FBA (15% + $3.22+ = $10.72+) leaves more room to scale.',
+                pill: 'Shopify vs Amazon',
+                href: '/shopify-vs-amazon-fba-fees/',
+                accent: '#5e8e3e',
+              },
+              {
+                tag: 'US Marketplace · Private Label',
+                bigNum: '$39.99',
+                subHead: 'saved every month on store fees',
+                detail: 'Walmart Marketplace charges $0/month subscription compared to Amazon’s $39.99/mo Professional plan.',
+                pill: 'Amazon vs Walmart',
+                href: '/amazon-fba-vs-walmart-wfs-fees/',
+                accent: '#0071dc',
+              },
+              {
+                tag: '0% Seller Fee · $49.99 Item',
+                bigNum: '100%',
+                subHead: 'of your sale price kept',
+                detail: 'Vinted charges sellers $0 selling fee—leaving $29.99 net after $15 COGS and $5 shipping.',
+                pill: 'Vinted Calculator',
+                href: '/vinted-fee-calculator/',
+                accent: '#09b1ba',
+              },
+            ];
+            return slides
+              .concat(slides, slides)
+              .map(
+                (s) => `
+            <a class="marquee-card" href="${s.href}" style="--m-accent:${s.accent}">
+              <div class="marquee-card-top">
+                <span class="marquee-tag">${escapeHtml(s.tag)}</span>
+                <span class="marquee-verified">✓ 2026 Math</span>
+              </div>
+              <div class="marquee-hero-stat">
+                <div class="marquee-big-num">${escapeHtml(s.bigNum)}</div>
+                <div class="marquee-subhead">${escapeHtml(s.subHead)}</div>
+              </div>
+              <p class="marquee-detail">${escapeHtml(s.detail)}</p>
+              <div class="marquee-foot">
+                <span class="marquee-pill">${escapeHtml(s.pill)}</span>
+                <span class="marquee-arrow">Compare live →</span>
+              </div>
+            </a>`
+              )
+              .join('');
+          })()}
+        </div>
+      </div>
+        <button type="button" class="carousel-btn carousel-next" id="carousel-next" aria-label="Next card">→</button>
+      </div>
+      <div class="carousel-dots" id="carousel-dots" aria-label="Slide indicators"></div>
+    </section>
+
     <section class="content-section">
-      <h2>Quick ${SITE.year} Marketplace Fee Comparison</h2>
-      <div style="overflow-x:auto">
-        <table class="fee-table">
+      <details class="mobile-fold-table" open>
+        <summary class="mobile-fold-summary">Quick ${SITE.year} Marketplace Fee Comparison</summary>
+        <div style="overflow-x:auto;margin-top:14px">
+          <table class="fee-table">
           <thead>
             <tr>
               <th>Platform</th>
@@ -519,6 +621,7 @@ function buildHomePage() {
           </tbody>
         </table>
       </div>
+      </details>
     </section>
 
     <section class="content-section">
@@ -619,7 +722,7 @@ function buildPlatformPage(p) {
   const bodyHtml = `
     <div class="dash-top">
       <h1>${escapeHtml(p.h1)}</h1>
-      <a href="/" class="cta-black">← Compare all 15</a>
+      <a href="/" class="cta-black">← Compare all 16</a>
     </div>
 
     <div class="toolbar-row">
@@ -633,104 +736,44 @@ function buildPlatformPage(p) {
     </div>
 
     <section class="calc-layout">
-      <div class="bento-card">
-        <div class="bento-card-head">
-          <h2 class="bento-card-title">Order &amp; Cost Inputs</h2>
-          <span class="pill-mini">${escapeHtml(p.badge)}</span>
-        </div>
+      <!-- Left Card: Profit & Fee Result -->
+      <div class="bento-card calc-result-card">
+        <div>
+          <div class="bento-card-head">
+            <h2 class="bento-card-title">Profit &amp; Fee Breakdown</h2>
+            <span class="pill-mini">Live Math</span>
+          </div>
 
-        <div class="field">
-          <label for="category">Fee Tier / Category</label>
-          <select id="category">${categoryOptions}</select>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="sale-price">${p.id === 'paypal' ? 'Payment Amount' : 'Item Sale Price'}</label>
-            <div class="input-wrap">
-              <span class="input-prefix">$</span>
-              <input id="sale-price" type="number" step="0.01" min="0" value="${p.defaults.salePrice}" />
+          <div class="gauge-wrap">
+            ${renderArcGaugeSvg('calc')}
+            <div class="gauge-center">
+              <div class="gauge-val"><span class="currency">$</span><span id="calc-gauge-val">0.00</span></div>
+              <div class="gauge-sub">Net profit</div>
             </div>
           </div>
 
-          <div class="field">
-            <label for="shipping-charged">Shipping Charged</label>
-            <div class="input-wrap">
-              <span class="input-prefix">$</span>
-              <input id="shipping-charged" type="number" step="0.01" min="0" value="${p.defaults.shippingCharged}" />
+          <div class="gauge-legend">
+            <span class="legend-dot"><span class="dot" style="background:#f2542d"></span>Profit</span>
+            <span class="legend-dot"><span class="dot" style="background:#fbbf24"></span>Fees</span>
+            <span class="legend-dot"><span class="dot" style="background:#7b4bff"></span>Costs</span>
+          </div>
+
+          <div class="kpi-row">
+            <div class="kpi">
+              <div class="kpi-title">Total Fees</div>
+              <div id="kpi-fees" class="kpi-num">$0.00</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-title">Margin</div>
+              <div id="kpi-margin" class="kpi-num">0%</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-title">ROI</div>
+              <div id="kpi-roi" class="kpi-num">—</div>
             </div>
           </div>
-        </div>
 
-        <div class="grid-2">
-          <div class="field">
-            <label for="item-cost">Item Cost (COGS)</label>
-            <div class="input-wrap">
-              <span class="input-prefix">$</span>
-              <input id="item-cost" type="number" step="0.01" min="0" value="${p.defaults.itemCost}" />
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="shipping-cost">Your Shipping Cost</label>
-            <div class="input-wrap">
-              <span class="input-prefix">$</span>
-              <input id="shipping-cost" type="number" step="0.01" min="0" value="${p.defaults.shippingCost}" />
-            </div>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="extra-percent">${escapeHtml(p.defaults.extraLabel)}</label>
-          <div class="input-wrap">
-            <input id="extra-percent" type="number" step="0.1" min="0" max="100" value="${p.defaults.extraPercent}" />
-            <span class="input-suffix">%</span>
-          </div>
-          <small>${escapeHtml(p.defaults.extraHelp)}</small>
-        </div>
-      </div>
-
-      <div class="bento-card">
-        <div class="gauge-wrap">
-          ${renderArcGaugeSvg('calc')}
-          <div class="gauge-center">
-            <div class="gauge-val"><span class="currency">$</span><span id="calc-gauge-val">0.00</span></div>
-            <div class="gauge-sub">Net profit</div>
-          </div>
-        </div>
-
-        <div class="gauge-legend">
-          <span class="legend-dot"><span class="dot" style="background:#f2542d"></span>Profit</span>
-          <span class="legend-dot"><span class="dot" style="background:#fbbf24"></span>Fees</span>
-          <span class="legend-dot"><span class="dot" style="background:#7b4bff"></span>Costs</span>
-        </div>
-
-        <div class="kpi-row">
-          <div class="kpi">
-            <div class="kpi-title">Total Fees</div>
-            <div id="kpi-fees" class="kpi-num">$0.00</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-title">Margin</div>
-            <div id="kpi-margin" class="kpi-num">0%</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-title">ROI</div>
-            <div id="kpi-roi" class="kpi-num">—</div>
-          </div>
-        </div>
-
-        <ul id="breakdown-list" class="breakdown-list"></ul>
-
-        <div class="reverse-box">
-          <h3>Reverse Target Profit Solver</h3>
-          <div class="reverse-row">
-            <div class="input-wrap">
-              <span class="input-prefix">$</span>
-              <input id="target-profit" type="number" step="1" min="0" value="15" aria-label="Target Net Profit" />
-            </div>
-            <span id="reverse-result" class="reverse-result"></span>
-          </div>
+          <ul id="breakdown-list" class="breakdown-list"></ul>
         </div>
 
         <div class="actions-row">
@@ -738,7 +781,89 @@ function buildPlatformPage(p) {
           <button type="button" id="reset-btn" class="btn">Reset</button>
         </div>
       </div>
+
+      <!-- Right Card: Order & Cost Inputs + Reverse Solver -->
+      <div class="bento-card calc-inputs-card">
+        <div>
+          <div class="bento-card-head">
+            <h2 class="bento-card-title">Order &amp; Cost Inputs</h2>
+            <span class="pill-mini">${escapeHtml(p.badge)}</span>
+          </div>
+
+          <div class="field">
+            <label for="category">Fee Tier / Category</label>
+            <select id="category">${categoryOptions}</select>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="sale-price">${p.id === 'paypal' ? 'Payment Amount' : 'Item Sale Price'}</label>
+              <div class="input-wrap">
+                <span class="input-prefix">$</span>
+                <input id="sale-price" type="number" inputmode="decimal" step="0.01" min="0" value="${p.defaults.salePrice}" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="shipping-charged">Shipping Charged</label>
+              <div class="input-wrap">
+                <span class="input-prefix">$</span>
+                <input id="shipping-charged" type="number" inputmode="decimal" step="0.01" min="0" value="${p.defaults.shippingCharged}" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="item-cost">Item Cost (COGS)</label>
+              <div class="input-wrap">
+                <span class="input-prefix">$</span>
+                <input id="item-cost" type="number" inputmode="decimal" step="0.01" min="0" value="${p.defaults.itemCost}" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="shipping-cost">Your Shipping Cost</label>
+              <div class="input-wrap">
+                <span class="input-prefix">$</span>
+                <input id="shipping-cost" type="number" inputmode="decimal" step="0.01" min="0" value="${p.defaults.shippingCost}" />
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="extra-percent">${escapeHtml(p.defaults.extraLabel)}</label>
+            <div class="input-wrap">
+              <input id="extra-percent" type="number" inputmode="decimal" step="0.1" min="0" max="100" value="${p.defaults.extraPercent}" />
+              <span class="input-suffix">%</span>
+            </div>
+            <small>${escapeHtml(p.defaults.extraHelp)}</small>
+          </div>
+        </div>
+
+        <div class="reverse-box">
+          <h3>Reverse Target Profit Solver</h3>
+          <div class="reverse-row">
+            <div class="input-wrap">
+              <span class="input-prefix">$</span>
+              <input id="target-profit" type="number" inputmode="decimal" step="1" min="0" value="15" aria-label="Target Net Profit" />
+            </div>
+            <span id="reverse-result" class="reverse-result"></span>
+          </div>
+        </div>
+      </div>
     </section>
+
+    <div class="mobile-sticky-profit" id="mobile-sticky-profit" aria-live="polite">
+      <div class="msp-left">
+        <span class="msp-label">Net Profit</span>
+        <strong class="msp-val" id="msp-val">$0.00</strong>
+      </div>
+      <div class="msp-right">
+        <span class="msp-margin" id="msp-margin">0.0%</span>
+        <button type="button" class="msp-copy" id="msp-copy">Copy</button>
+      </div>
+    </div>
 
     ${renderPartnerCards(p.id)}
 

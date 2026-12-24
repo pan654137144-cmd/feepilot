@@ -1,6 +1,23 @@
 (() => {
   // Theme toggle (persisted)
   const themeBtn = document.getElementById('theme-toggle');
+
+  // Mobile keyboard avoidance: smoothly lift focused inputs into upper viewport
+  document.addEventListener('focusin', (e) => {
+    if (window.innerWidth > 720) return;
+    const el = e.target;
+    if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'SELECT')) return;
+    setTimeout(() => {
+      const rect = el.getBoundingClientRect();
+      const targetTop = 148; // Right below 113px mobile sticky header, well above keyboard
+      if (rect.top > 240 || rect.top < 120) {
+        window.scrollTo({
+          top: Math.max(0, window.scrollY + rect.top - targetTop),
+          behavior: 'smooth',
+        });
+      }
+    }, 260);
+  });
   const savedTheme = localStorage.getItem('feepilot_theme');
   if (savedTheme === 'dark') {
     document.documentElement.setAttribute('data-theme', 'dark');
@@ -134,6 +151,154 @@
       }
     });
     updateCompare();
+  }
+
+  // ==========================================
+  // CENTER-FOCUS SYMMETRICAL SAVINGS CAROUSEL
+  // ==========================================
+  const carouselTrack = document.getElementById('carousel-track');
+  if (carouselTrack) {
+    const viewport = carouselTrack.parentElement;
+    const prevBtn = document.getElementById('carousel-prev');
+    const nextBtn = document.getElementById('carousel-next');
+    const section = document.getElementById('savings-carousel');
+    const cards = Array.from(carouselTrack.querySelectorAll('.marquee-card'));
+    const count = Math.floor(cards.length / 3); // 6 unique cards, tripled for symmetrical center-focus infinite loop
+    let index = count; // Start at middle copy so left & right neighbors always peek symmetrically
+    let isHovered = false;
+    let isSnapping = false;
+    let timer = null;
+
+    const dotsWrap = document.getElementById('carousel-dots');
+    let dots = [];
+    if (dotsWrap) {
+      dotsWrap.innerHTML = Array.from({ length: count }, (_, i) =>
+        `<button type="button" class="carousel-dot${i === 0 ? ' active' : ''}" aria-label="Slide ${i + 1}"></button>`
+      ).join('');
+      dots = Array.from(dotsWrap.querySelectorAll('.carousel-dot'));
+      dots.forEach((d, i) => {
+        d.addEventListener('click', () => {
+          index = count + i;
+          applyPos(true);
+          restartTimer();
+        });
+      });
+    }
+
+    function applyPos(animate = true) {
+      const vpW = viewport.clientWidth;
+      const cardW = cards[0] ? cards[0].offsetWidth : 540;
+      const gap = 28;
+      const step = cardW + gap;
+      const centerOffset = (vpW - cardW) / 2;
+      const x = centerOffset - index * step;
+
+      carouselTrack.classList.toggle('no-transition', !animate);
+      cards.forEach((c, i) => c.classList.toggle('is-active', i === index));
+      const activeDot = ((index % count) + count) % count;
+      dots.forEach((d, i) => d.classList.toggle('active', i === activeDot));
+      carouselTrack.style.transform = `translate3d(${x}px, 0, 0)`;
+    }
+
+    function normalizeIfNeeded() {
+      if (index >= count * 2) {
+        isSnapping = true;
+        setTimeout(() => {
+          index -= count;
+          applyPos(false);
+          void carouselTrack.offsetWidth;
+          isSnapping = false;
+        }, 740);
+      } else if (index < count) {
+        isSnapping = true;
+        setTimeout(() => {
+          index += count;
+          applyPos(false);
+          void carouselTrack.offsetWidth;
+          isSnapping = false;
+        }, 740);
+      }
+    }
+
+    function goNext() {
+      if (isSnapping) return;
+      index += 1;
+      applyPos(true);
+      normalizeIfNeeded();
+    }
+
+    function goPrev() {
+      if (isSnapping) return;
+      index -= 1;
+      applyPos(true);
+      normalizeIfNeeded();
+    }
+
+    function restartTimer() {
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (!isHovered) goNext();
+      }, 3800);
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        goNext();
+        restartTimer();
+      });
+    }
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        goPrev();
+        restartTimer();
+      });
+    }
+    if (section) {
+      section.addEventListener('mouseenter', () => { isHovered = true; });
+      section.addEventListener('mouseleave', () => { isHovered = false; });
+    }
+
+    // Native mobile touch swipe support
+    let touchStartX = 0;
+    let touchStartY = 0;
+    viewport.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    viewport.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) goNext();
+        else goPrev();
+        restartTimer();
+      }
+    }, { passive: true });
+
+    // Mobile collapsible secondary insights entry
+    const insightsBtn = document.getElementById('mobile-insights-toggle');
+    const bentoHero = document.querySelector('.bento-hero');
+    if (insightsBtn && bentoHero) {
+      insightsBtn.addEventListener('click', () => {
+        const open = bentoHero.classList.toggle('show-extra');
+        insightsBtn.setAttribute('aria-expanded', String(open));
+        insightsBtn.querySelector('span:first-child').textContent = open
+          ? 'Hide Extra Charts'
+          : 'More Profit Charts & Spread';
+        insightsBtn.classList.toggle('is-open', open);
+      });
+    }
+
+    // Collapse heavy fee comparison table by default on small mobile screens
+    const mobileFold = document.querySelector('.mobile-fold-table');
+    if (mobileFold && window.innerWidth <= 720) {
+      mobileFold.removeAttribute('open');
+    }
+
+    window.addEventListener('resize', () => applyPos(false));
+
+    applyPos(false);
+    restartTimer();
   }
 
   // ==========================================
@@ -485,6 +650,11 @@
     roiEl.textContent = totalCost > 0 ? `${roi.toFixed(0)}%` : '—';
     totalFeesKpiEl.textContent = fmt(totalFees);
 
+    const mspVal = document.getElementById('msp-val');
+    const mspMargin = document.getElementById('msp-margin');
+    if (mspVal) mspVal.textContent = fmt(netProfit);
+    if (mspMargin) mspMargin.textContent = `${margin.toFixed(1)}%`;
+
     updateArcGauge(
       document.getElementById('calc-arc-1'),
       document.getElementById('calc-arc-2'),
@@ -527,6 +697,8 @@
 
   document.querySelectorAll('.preset-chip').forEach((btn) => {
     btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-chip').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
       salePriceEl.value = btn.getAttribute('data-price');
       recalculate();
     });
@@ -537,6 +709,9 @@
     .forEach((el) => {
       el.addEventListener('input', recalculate);
       el.addEventListener('change', recalculate);
+      if (el.tagName === 'INPUT') {
+        el.addEventListener('focus', () => el.select());
+      }
     });
 
   if (copyBtn) {
@@ -547,6 +722,19 @@
         setTimeout(() => (copyBtn.textContent = 'Copy Breakdown'), 1600);
       } catch {
         copyBtn.textContent = 'Copy failed';
+      }
+    });
+  }
+
+  const mspCopy = document.getElementById('msp-copy');
+  if (mspCopy) {
+    mspCopy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(lastSummary);
+        mspCopy.textContent = 'Copied ✓';
+        setTimeout(() => (mspCopy.textContent = 'Copy'), 1500);
+      } catch {
+        mspCopy.textContent = 'Failed';
       }
     });
   }
