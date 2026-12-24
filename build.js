@@ -705,7 +705,7 @@ function buildPlatformPage(p) {
   const faqHtml = p.faqs
     .map(
       (f, idx) => `
-      <details class="faq-item" ${idx === 0 ? 'open' : ''}>
+      <details class="faq-item" open>
         <summary>${escapeHtml(f.q)}</summary>
         <p>${escapeHtml(f.a)}</p>
       </details>`
@@ -713,10 +713,11 @@ function buildPlatformPage(p) {
     .join('');
 
   const related = SORTED_PLATFORMS.filter((other) => other.slug !== p.slug)
-    .map(
-      (other) =>
-        `<a class="related-pill" href="/${other.slug}/">${escapeHtml(other.shortName)} Fee Calculator</a>`
-    )
+    .map((other) => {
+      const logo = PLATFORM_LOGOS[other.id] || { bg: other.color, svg: other.shortName.slice(0, 2) };
+      const borderStyle = logo.border ? `;border:${logo.border}` : '';
+      return `<a class="related-pill" href="/${other.slug}/"><span class="nav-pill-icon" style="background:${logo.bg}${borderStyle}">${logo.svg}</span><span>${escapeHtml(other.shortName)} Fee Calculator</span></a>`;
+    })
     .join('');
 
   const bodyHtml = `
@@ -1175,7 +1176,8 @@ Sitemap: ${SITE.domain}/sitemap.xml
 function copyAssets() {
   ensureDir(path.join(DIST, 'assets'));
   for (const file of ['styles.css', 'calc.js']) {
-    fs.copyFileSync(path.join(ASSETS, file), path.join(DIST, 'assets', file));
+    const src = path.join(ASSETS, file);
+    if (fs.existsSync(src)) fs.copyFileSync(src, path.join(DIST, 'assets', file));
   }
 }
 

@@ -99,9 +99,9 @@ a {
 
 .header-inner {
   width: 100%;
-  max-width: 1580px;
+  max-width: none;
   margin: 0 auto;
-  padding: 26px clamp(20px, 5.2vw, 84px) 22px;
+  padding: 26px clamp(24px, 7.8vw, 150px) 22px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -234,12 +234,23 @@ a {
   transform: scale(0.97);
 }
 
-/* Main Container — Fluid Wide-Screen Layout */
+/* Main Container — Full-Width Adaptive Layout (150px wide-screen side margins) */
 .container {
   width: 100%;
-  max-width: 1580px;
+  max-width: none;
   margin: 0 auto;
-  padding: 44px clamp(20px, 5.2vw, 84px) 80px;
+  padding: 44px clamp(24px, 7.8vw, 150px) 80px;
+}
+
+@media (max-width: 1360px) {
+  .header-inner {
+    padding-left: clamp(20px, 4.5vw, 64px);
+    padding-right: clamp(20px, 4.5vw, 64px);
+  }
+  .container {
+    padding-left: clamp(20px, 4.5vw, 64px);
+    padding-right: clamp(20px, 4.5vw, 64px);
+  }
 }
 
 /* Greeting & Filter Toolbar (Exact Dribbble Top Row) */
@@ -1487,9 +1498,11 @@ a {
 }
 
 .content-section h2 {
-  margin: 0 0 16px;
-  font-size: 19px;
+  margin: 0 0 22px;
+  font-size: clamp(26px, 3.2vw, 36px);
   font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
 }
 
 .fee-table {
@@ -1535,33 +1548,44 @@ a {
 .related-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 11px;
 }
 
 .related-pill {
-  padding: 9px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 15px 7px 8px;
   border-radius: 999px;
-  background: var(--surface-soft);
+  background: var(--surface);
   color: var(--ink);
   font-size: 13.5px;
   font-weight: 600;
   border: 1px solid var(--border);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, box-shadow 0.2s ease;
 }
 
 .related-pill:hover {
   background: var(--ink);
   color: var(--canvas);
+  border-color: var(--ink);
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: 0 10px 22px -10px rgba(15, 23, 42, 0.22);
+}
+
+.related-pill:hover .nav-pill-icon {
+  transform: scale(1.12);
 }
 
 .site-footer {
-  padding: 28px clamp(20px, 5.2vw, 84px) 42px;
+  padding: 28px clamp(24px, 7.8vw, 150px) 42px;
   font-size: 13px;
   color: var(--ink-secondary);
 }
 
 .footer-inner {
   width: 100%;
-  max-width: 1580px;
+  max-width: none;
   margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
@@ -1966,8 +1990,10 @@ a {
 }
 
 .mobile-fold-summary {
-  font-size: 19px;
+  font-size: clamp(26px, 3.2vw, 36px);
   font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
   cursor: pointer;
   list-style: none;
   display: flex;
@@ -2067,6 +2093,10 @@ a {
   }
   .dash-top h1 {
     font-size: 24px;
+  }
+  .content-section h2,
+  .mobile-fold-summary {
+    font-size: 22px;
   }
   .toolbar-row {
     margin-bottom: 14px;
