@@ -194,17 +194,6 @@
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (!prefersReducedMotion) {
-    const prog = document.createElement('div');
-    prog.className = 'scroll-progress-bar';
-    document.body.appendChild(prog);
-    const updateProgress = () => {
-      const h = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
-      prog.style.width = `${pct.toFixed(2)}%`;
-    };
-    window.addEventListener('scroll', updateProgress, { passive: true });
-    updateProgress();
-
     // Subtle 3D tilt on virtual card stack (desktop hover)
     const vWrap = document.querySelector('.virtual-card-wrap');
     if (vWrap && window.innerWidth > 720) {
@@ -275,6 +264,97 @@
       beginRoll();
     }
   }
+
+  // Smooth sticky shrinking header on scroll (wide hysteresis + cooldown prevents layout-shift flicker)
+  const siteHeader = document.querySelector('.site-header');
+  if (siteHeader) {
+    let isCompact = false;
+    let lockedUntil = 0;
+    const syncHeader = () => {
+      const now = performance.now();
+      if (now < lockedUntil) return;
+      const y = window.scrollY || 0;
+      if (!isCompact && y > 140) {
+        isCompact = true;
+        lockedUntil = now + 340;
+        siteHeader.classList.add('is-scrolled');
+      } else if (isCompact && y <= 10) {
+        isCompact = false;
+        lockedUntil = now + 340;
+        siteHeader.classList.remove('is-scrolled');
+      }
+    };
+    window.addEventListener('scroll', syncHeader, { passive: true });
+    syncHeader();
+  }
+
+  // ==========================================
+  // PROXIMITY SCROLL-SNAP + FLOATING SECTION RAIL
+  // ==========================================
+  function initSectionRail() {
+    if (window.innerWidth <= 1120) return;
+    const candidates = [
+      { el: document.querySelector('.dash-top'), label: 'Top Overview' },
+      { el: document.getElementById('calculators'), label: '16 Platforms' },
+      { el: document.querySelector('.promo-banner'), label: '2026 Engine' },
+      { el: document.getElementById('savings-carousel'), label: 'Real Savings' },
+      { el: document.querySelector('.verdict-box'), label: '2026 Verdict' },
+      ...Array.from(document.querySelectorAll('.content-section')).map((sec, idx) => {
+        const heading = sec.querySelector('h2, summary');
+        const raw = heading ? heading.textContent.trim() : `Section ${idx + 1}`;
+        const short =
+          /Head-to-Head|Comparisons/i.test(raw) ? 'Comparisons' :
+          /Fee Comparison|Fee Schedule|Breakdown/i.test(raw) ? 'Fee Table' :
+          /Frequently Asked|FAQ/i.test(raw) ? 'FAQ' :
+          /More Free|Related/i.test(raw) ? 'More Tools' :
+          raw.slice(0, 16);
+        return { el: sec, label: short };
+      }),
+    ].filter((item) => item.el);
+
+    if (candidates.length < 2) return;
+
+    candidates.forEach((c, idx) => {
+      if (idx > 0) c.el.classList.add('snap-anchor');
+    });
+
+    const rail = document.createElement('nav');
+    rail.className = 'section-rail';
+    rail.setAttribute('aria-label', 'Page Sections');
+
+    const btns = candidates.map((c, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `section-rail-btn${idx === 0 ? ' active' : ''}`;
+      btn.setAttribute('aria-label', `Jump to ${c.label}`);
+      btn.innerHTML = `<span class="section-rail-dot"></span><span class="section-rail-tip">${c.label}</span>`;
+      btn.addEventListener('click', () => {
+        const top = idx === 0 ? 0 : Math.max(0, c.el.getBoundingClientRect().top + window.scrollY - 96);
+        window.scrollTo({ top, behavior: 'smooth' });
+      });
+      rail.appendChild(btn);
+      return btn;
+    });
+
+    document.body.appendChild(rail);
+
+    const updateActiveDot = () => {
+      const marker = window.scrollY + window.innerHeight * 0.34;
+      let activeIdx = 0;
+      candidates.forEach((c, idx) => {
+        const top = c.el.getBoundingClientRect().top + window.scrollY;
+        if (top <= marker) activeIdx = idx;
+      });
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
+        activeIdx = candidates.length - 1;
+      }
+      btns.forEach((b, i) => b.classList.toggle('active', i === activeIdx));
+    };
+
+    window.addEventListener('scroll', updateActiveDot, { passive: true });
+    updateActiveDot();
+  }
+  initSectionRail();
 
   // Theme toggle (persisted)
   const themeBtn = document.getElementById('theme-toggle');

@@ -67,6 +67,98 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (min-width: 960px) {
+  html {
+    scroll-snap-type: y proximity;
+  }
+  .snap-anchor {
+    scroll-snap-align: start;
+    scroll-margin-top: 96px;
+  }
+}
+
+/* Floating Right-Side Section Navigation Rail (Ultra-Minimal Hairline Style) */
+.section-rail {
+  position: fixed;
+  right: 26px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.section-rail-btn {
+  position: relative;
+  width: 20px;
+  min-height: 16px;
+  padding: 2px 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.section-rail-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 28%, transparent);
+  transition: height 0.34s cubic-bezier(0.22, 1, 0.36, 1), width 0.24s ease, background-color 0.22s ease, transform 0.22s ease;
+}
+
+.section-rail-btn:hover .section-rail-dot {
+  background: color-mix(in srgb, var(--ink) 68%, transparent);
+  transform: scale(1.35);
+}
+
+.section-rail-btn.active .section-rail-dot {
+  width: 2.5px;
+  height: 28px;
+  background: var(--ink);
+}
+
+[data-theme="dark"] .section-rail-btn.active .section-rail-dot {
+  background: var(--violet);
+}
+
+.section-rail-tip {
+  position: absolute;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--canvas);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.28);
+}
+
+.section-rail-btn:hover .section-rail-tip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+@media (max-width: 1120px) {
+  .section-rail {
+    display: none;
+  }
+}
+
 html, body {
   margin: 0;
   padding: 0;
@@ -105,6 +197,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  transition: padding 0.32s cubic-bezier(0.22, 1, 0.36, 1), gap 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .header-top-row {
@@ -122,6 +215,7 @@ a {
   font-size: 26px;
   letter-spacing: -0.035em;
   flex-shrink: 0;
+  transition: font-size 0.32s cubic-bezier(0.22, 1, 0.36, 1), gap 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .brand-mark {
@@ -133,6 +227,77 @@ a {
   align-items: center;
   justify-content: center;
   box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.12);
+  transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1), height 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.32s ease;
+}
+
+.brand-mark img {
+  transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1), height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Smooth Shrinking Sticky Header on Scroll */
+.site-header {
+  transition: box-shadow 0.32s ease, background-color 0.32s ease;
+}
+
+.site-header.is-scrolled {
+  background: color-mix(in srgb, var(--canvas) 94%, transparent);
+  box-shadow: 0 10px 28px -16px rgba(15, 23, 42, 0.16);
+}
+
+.site-header.is-scrolled .header-inner {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  gap: 8px;
+}
+
+.site-header.is-scrolled .brand {
+  font-size: 19px;
+  gap: 9px;
+}
+
+.site-header.is-scrolled .brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.14);
+}
+
+.site-header.is-scrolled .brand-mark img {
+  width: 20px;
+  height: 20px;
+}
+
+.site-header.is-scrolled .theme-btn {
+  padding: 5px 11px;
+  font-size: 12px;
+}
+
+.site-header.is-scrolled .nav-pills {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 7px;
+  padding: 2px 0;
+}
+
+.site-header.is-scrolled .nav-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.site-header.is-scrolled .nav-pills a {
+  padding: 4px 10px 4px 5px;
+  font-size: 12px;
+  gap: 5px;
+}
+
+.site-header.is-scrolled .nav-pill-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.site-header.is-scrolled .nav-pill-icon svg {
+  width: 11px;
+  height: 11px;
 }
 
 .nav-pills {
@@ -2320,19 +2485,6 @@ a {
 /* ==========================================
    SILKY SCROLL-TRIGGERED REVEAL & LIVELY MOTION
    ========================================== */
-.scroll-progress-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 3px;
-  width: 0%;
-  z-index: 90;
-  background: linear-gradient(90deg, var(--violet) 0%, var(--coral) 55%, var(--gold) 100%);
-  border-radius: 0 3px 3px 0;
-  pointer-events: none;
-  transition: width 0.08s linear;
-}
-
 .gauge-wrap circle[id*="-arc-"] {
   transition: stroke-dasharray 0.78s cubic-bezier(0.22, 1, 0.36, 1),
               stroke-dashoffset 0.78s cubic-bezier(0.22, 1, 0.36, 1);
