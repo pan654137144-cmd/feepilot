@@ -85,6 +85,121 @@ const QUICK_FEE_SUMMARY = {
   temu: '0%–8% local seller tier',
 };
 
+const PLATFORM_VERIFICATION = {
+  amazon: {
+    sourceUrl: 'https://sell.amazon.com/pricing',
+    sourceName: 'sell.amazon.com/pricing',
+    region: 'US (USD)',
+    monthly: 'Excludes $39.99/mo Professional plan (or $0.99/item Individual fee)',
+    fulfillment: 'Includes selected FBA size-tier fee; set to FBM for self-shipping',
+  },
+  tiktok: {
+    sourceUrl: 'https://seller-us.tiktok.com/university/essay?knowledge_id=6837882330990337',
+    sourceName: 'seller-us.tiktok.com',
+    region: 'US (USD)',
+    monthly: '$0/mo subscription ($0 listing fee)',
+    fulfillment: 'Self-fulfilled shipping cost entered below; FBT fees not included',
+  },
+  temu: {
+    sourceUrl: 'https://seller.temu.com/',
+    sourceName: 'seller.temu.com',
+    region: 'US Local Seller (USD)',
+    monthly: '$0/mo subscription',
+    fulfillment: 'Self-fulfilled shipping cost entered below',
+  },
+  etsy: {
+    sourceUrl: 'https://www.etsy.com/legal/fees/',
+    sourceName: 'etsy.com/legal/fees',
+    region: 'US (USD)',
+    monthly: '$0/mo Standard ($10/mo Etsy Plus excluded)',
+    fulfillment: 'Includes $0.20 listing + 6.5% transaction + 3%+$0.25 processing; self-shipped',
+  },
+  ebay: {
+    sourceUrl: 'https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822',
+    sourceName: 'ebay.com/help/selling-fees',
+    region: 'US (USD)',
+    monthly: 'Excludes optional eBay Store monthly subscription',
+    fulfillment: 'Final Value Fee applies to item price + buyer-paid shipping',
+  },
+  shopify: {
+    sourceUrl: 'https://www.shopify.com/pricing',
+    sourceName: 'shopify.com/pricing',
+    region: 'US · Shopify Payments (USD)',
+    monthly: 'Excludes Shopify monthly plan ($39+ Basic) & paid apps',
+    fulfillment: 'Self-fulfilled shipping entered below; ad spend separated from platform fees',
+  },
+  walmart: {
+    sourceUrl: 'https://marketplace.walmart.com/pricing/',
+    sourceName: 'marketplace.walmart.com/pricing',
+    region: 'US (USD)',
+    monthly: '$0/mo subscription & $0 setup fee',
+    fulfillment: 'Includes selected WFS fulfillment tier; switch to Self-Fulfilled if shipping direct',
+  },
+  paypal: {
+    sourceUrl: 'https://www.paypal.com/us/business/paypal-business-fees',
+    sourceName: 'paypal.com/us/business-fees',
+    region: 'US Commercial (USD)',
+    monthly: '$0/mo subscription',
+    fulfillment: 'Payment processor only (marketplace commissions not applicable)',
+  },
+  stripe: {
+    sourceUrl: 'https://stripe.com/pricing',
+    sourceName: 'stripe.com/pricing',
+    region: 'US Standard (USD)',
+    monthly: '$0/mo subscription',
+    fulfillment: 'Payment processor only (marketplace commissions not applicable)',
+  },
+  poshmark: {
+    sourceUrl: 'https://poshmark.com/faq',
+    sourceName: 'poshmark.com/faq',
+    region: 'US / CA (USD)',
+    monthly: '$0/mo subscription',
+    fulfillment: 'Buyer normally pays shipping; enter shipping discount only if offered',
+  },
+  depop: {
+    sourceUrl: 'https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Selling-fees',
+    sourceName: 'depop.com selling fees',
+    region: 'US / UK 0% Seller Fee (USD)',
+    monthly: '$0/mo subscription',
+    fulfillment: '0% selling fee in US/UK; 3.3% + $0.45 Depop Payments processing applies',
+  },
+  mercari: {
+    sourceUrl: 'https://www.mercari.com/us/help_center/article/169/',
+    sourceName: 'mercari.com/help_center',
+    region: 'US (USD)',
+    monthly: '$0/mo subscription',
+    fulfillment: 'Flat 10% seller fee; optional shipping cost entered below',
+  },
+  whatnot: {
+    sourceUrl: 'https://help.whatnot.com/hc/en-us/articles/4407962164621-Whatnot-Seller-Fees',
+    sourceName: 'help.whatnot.com',
+    region: 'US (USD)',
+    monthly: '$0/mo subscription',
+    fulfillment: '8% commission on item price + 2.9% + $0.30 processing on total order',
+  },
+  stockx: {
+    sourceUrl: 'https://stockx.com/help/articles/What-are-StockXs-fees-for-sellers',
+    sourceName: 'stockx.com/help',
+    region: 'US Seller Levels 1–5 (USD)',
+    monthly: '$0/mo subscription',
+    fulfillment: 'Transaction fee by level + 3% processing; enter outbound shipping cost below',
+  },
+  vinted: {
+    sourceUrl: 'https://www.vinted.com/help/465-the-buyer-protection-fee',
+    sourceName: 'vinted.com/help',
+    region: 'US / EU / UK (USD)',
+    monthly: '$0/mo subscription · 0% seller fee',
+    fulfillment: 'Buyers pay Buyer Protection fee & shipping; sellers keep 100% of item price',
+  },
+  grailed: {
+    sourceUrl: 'https://help.grailed.com/hc/en-us/articles/115002975433-What-are-the-fees-for-selling-on-Grailed',
+    sourceName: 'help.grailed.com',
+    region: 'US (USD)',
+    monthly: '$0/mo subscription',
+    fulfillment: '9% Grailed commission + 3.49% + $0.49 payment processing',
+  },
+};
+
 const PLATFORM_LOGOS = {
   tiktok: {
     bg: '#0b0e14',
@@ -308,16 +423,20 @@ function buildHomePage() {
 
   const bodyHtml = `
     <div class="dash-top">
-      <h1>Seller Profit Dashboard</h1>
-      <a href="#calculators" class="cta-black">Choose a platform ↓</a>
+      <div class="dash-title-group">
+        <h1>One product. 16 platforms. Where do you earn more?</h1>
+        <p class="dash-sub">Compare official ${SITE.year} seller fees &amp; real net profit across 16 selling platforms and payment services in seconds — zero signup.</p>
+      </div>
+      <a href="#profit-ranking" class="cta-black">See full ranking ↓</a>
     </div>
 
     <div class="toolbar-row">
-      <div class="chip-group">
-        <button type="button" class="soft-chip home-preset" data-price="24.99" data-cost="7">$24.99<span class="hide-mobile"> Order</span></button>
-        <button type="button" class="soft-chip home-preset active" data-price="49.99" data-cost="15">$49.99<span class="hide-mobile"> Order</span></button>
-        <button type="button" class="soft-chip home-preset" data-price="99.00" data-cost="32">$99.00<span class="hide-mobile"> Order</span></button>
-        <button type="button" class="soft-chip home-preset" data-price="199.00" data-cost="65">$199.00<span class="hide-mobile"> Order</span></button>
+      <div class="chip-group" role="group" aria-label="Example orders">
+        <span class="chip-group-label">Example orders</span>
+        <button type="button" class="soft-chip home-preset" data-price="24.99" data-cost="7" title="Example order: $24.99 sale · $7 COGS">$24.99</button>
+        <button type="button" class="soft-chip home-preset active" data-price="49.99" data-cost="15" title="Example order: $49.99 sale · $15 COGS">$49.99</button>
+        <button type="button" class="soft-chip home-preset" data-price="99.00" data-cost="32" title="Example order: $99.00 sale · $32 COGS">$99.00</button>
+        <button type="button" class="soft-chip home-preset" data-price="199.00" data-cost="65" title="Example order: $199.00 sale · $65 COGS">$199.00</button>
       </div>
       <div class="chip-group" role="group" aria-label="Compare platform group">
         <button type="button" class="soft-chip home-scope active" data-scope="marketplace">Marketplaces</button>
@@ -334,26 +453,34 @@ function buildHomePage() {
         <div>
           <div class="bento-card-head">
             <h2 class="bento-card-title">Order simulator</h2>
-            <span class="pill-mini">Live sync</span>
+            <span class="pill-mini">Syncs across pages</span>
           </div>
 
           <div class="virtual-card-wrap">
             <div class="vcard-purple">
-              <div class="vcard-circles"><span></span><span></span></div>
-              <div style="font-size:11px;font-weight:700;opacity:.9" id="vcard-best-name">PayPal</div>
+              <div class="vcard-icon-badge" id="vcard-best-icon" style="background:${PLATFORM_LOGOS.shopify.bg}">${PLATFORM_LOGOS.shopify.svg}</div>
+              <div class="vcard-brand-meta">
+                <div class="vcard-name" id="vcard-best-name">Shopify</div>
+                <span class="vcard-rank-pill" id="vcard-best-rank">#1 of 7</span>
+              </div>
             </div>
             <div class="vcard-glass">
               <div class="vcard-top">
-                <span>BEST NET</span>
-                <span>2026</span>
+                <span>HIGHEST EST. NET</span>
               </div>
-              <div class="vcard-big" id="vcard-profit">$28.01</div>
+              <div class="vcard-main-row">
+                <div class="vcard-big" id="vcard-profit">$28.24</div>
+                <div class="vcard-margin-col">
+                  <div class="vcard-margin-val" id="vcard-margin">56.5%</div>
+                  <div class="vcard-margin-lbl">Net margin</div>
+                </div>
+              </div>
               <div class="vcard-foot">
-                <span id="vcard-price">Sale $49.99</span>
-                <span>0% server</span>
+                <span id="vcard-breakdown">Fees $1.75 · Costs $20.00</span>
               </div>
             </div>
           </div>
+          <script id="platform-icons-data" type="application/json">${JSON.stringify(PLATFORM_LOGOS)}</script>
 
           <div class="account-rows">
             <div class="account-input-row">
@@ -371,37 +498,37 @@ function buildHomePage() {
           </div>
         </div>
 
-        <div class="account-summary-line">
-          <span>Best take-home</span>
-          <span class="num" id="home-gross-out">$28.01</span>
-        </div>
+        <a href="/shopify-fee-calculator/" class="account-cta-link" id="home-best-cta">
+          <span id="home-best-cta-text">Open full Shopify breakdown</span>
+          <span aria-hidden="true">→</span>
+        </a>
       </div>
 
       <!-- Middle Top Card -->
       <div class="bento-card">
         <div class="bento-card-head">
-          <h2 class="bento-card-title">Profit comparison</h2>
-          <span class="pill-mini">Top vs Low</span>
+          <h2 class="bento-card-title" id="bento-cmp-title">Profit comparison</h2>
+          <span class="pill-mini">Best · Mid · Low</span>
         </div>
         <div class="big-metric-row">
-          <div class="big-metric"><span class="currency">$</span><span id="bento-best-val">28.01</span></div>
-          <div class="big-metric-desc">Highest net<br/>per order</div>
+          <div class="big-metric"><span class="currency">$</span><span id="bento-best-val">28.24</span></div>
+          <div class="big-metric-desc" id="bento-best-desc">Highest est. profit<br/>under assumptions</div>
         </div>
         <div class="bar-columns">
           <div class="bar-col">
-            <span class="bar-col-val" id="col-val-0">$28.01</span>
+            <span class="bar-col-val" id="col-val-0">$28.24</span>
             <div class="bar-col-fill dark" id="col-bar-0" style="height:74px"></div>
-            <span class="bar-col-lbl" id="col-lbl-0">PayPal</span>
+            <span class="bar-col-lbl" id="col-lbl-0">Shopify</span>
           </div>
           <div class="bar-col">
-            <span class="bar-col-val" id="col-val-1">$26.99</span>
-            <div class="bar-col-fill violet" id="col-bar-1" style="height:68px"></div>
-            <span class="bar-col-lbl" id="col-lbl-1">TikTok</span>
+            <span class="bar-col-val" id="col-val-1">$24.79</span>
+            <div class="bar-col-fill violet" id="col-bar-1" style="height:66px"></div>
+            <span class="bar-col-lbl" id="col-lbl-1">Etsy</span>
           </div>
           <div class="bar-col">
-            <span class="bar-col-val" id="col-val-2">$22.79</span>
-            <div class="bar-col-fill hatch" id="col-bar-2" style="height:54px"></div>
-            <span class="bar-col-lbl" id="col-lbl-2">eBay</span>
+            <span class="bar-col-val" id="col-val-2">$19.04</span>
+            <div class="bar-col-fill hatch" id="col-bar-2" style="height:50px"></div>
+            <span class="bar-col-lbl" id="col-lbl-2">Walmart</span>
           </div>
         </div>
       </div>
@@ -411,8 +538,8 @@ function buildHomePage() {
         <div class="gauge-wrap">
           ${renderArcGaugeSvg('home')}
           <div class="gauge-center">
-            <div class="gauge-val"><span class="currency">$</span><span id="home-gauge-val">28.01</span></div>
-            <div class="gauge-sub">Net available</div>
+            <div class="gauge-val"><span class="currency">$</span><span id="home-gauge-val">28.24</span></div>
+            <div class="gauge-sub">Est. net profit</div>
           </div>
         </div>
         <div class="gauge-legend">
@@ -422,7 +549,7 @@ function buildHomePage() {
         </div>
       </div>
 
-      <!-- Middle Bottom Card: Average Margin + Smooth Violet Curve -->
+      <!-- Middle Bottom Card: Average Margin + Real Range Distribution Meter -->
       <div class="bento-card spark-card">
         <div class="bento-card-head">
           <h2 class="bento-card-title">Avg. margin</h2>
@@ -430,31 +557,45 @@ function buildHomePage() {
         </div>
         <div class="spark-body">
           <div>
-            <div class="spark-num" id="home-avg-margin">51.2%</div>
-            <span class="trend-pill" id="home-avg-badge">↑ Best 56.0%</span>
+            <div class="spark-num" id="home-avg-margin">48.2%</div>
+            <span class="trend-pill" id="home-avg-badge">↑ Best 56.5%</span>
           </div>
-          <svg class="spark-svg" viewBox="0 0 140 76" aria-hidden="true">
-            <path d="M4 66 C 36 66, 56 54, 78 36 S 112 14, 136 10" fill="none" stroke="#7b4bff" stroke-width="2.6" stroke-linecap="round"/>
-            <circle cx="80" cy="34" r="4.5" fill="#7b4bff" stroke="#fff" stroke-width="2"/>
-          </svg>
+          <div class="range-meter" aria-label="Margin distribution range">
+            <div class="range-track">
+              <div class="range-fill" id="margin-range-fill" style="left:38%;width:18%"></div>
+              <div class="range-dot" id="margin-avg-dot" style="left:48%"></div>
+            </div>
+            <div class="range-labels">
+              <span id="margin-min-lbl">Low 38.1%</span>
+              <span id="margin-max-lbl">High 56.5%</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Right Bottom Card: Signature Electric Violet Card -->
+      <!-- Right Bottom Card: Fee Spread Saved + Real 2-Bar Spread Visual -->
       <div class="bento-card spark-card violet-card">
         <div class="bento-card-head">
           <h2 class="bento-card-title">Fee spread saved</h2>
-          <span class="pill-mini" id="home-violet-desc">PayPal vs eBay</span>
+          <span class="pill-mini" id="home-violet-desc">Shopify vs Walmart</span>
         </div>
         <div class="spark-body">
           <div>
-            <div class="spark-num" id="home-violet-save">$5.22</div>
-            <span class="trend-pill">Per order saved</span>
+            <div class="spark-num" id="home-violet-save">$9.20</div>
+            <span class="trend-pill">Per order spread</span>
           </div>
-          <svg class="spark-svg" viewBox="0 0 140 76" aria-hidden="true">
-            <path d="M4 64 C 38 62, 58 52, 82 38 S 116 18, 136 14" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.92"/>
-            <circle cx="82" cy="38" r="4.5" fill="#ffffff"/>
-          </svg>
+          <div class="spread-bars" aria-label="Lowest vs highest fee comparison">
+            <div class="spread-bar-row">
+              <span id="spread-lbl-best">Shopify</span>
+              <div class="spread-track"><div class="spread-fill" id="spread-fill-best" style="width:16%"></div></div>
+              <strong id="spread-fee-best">$1.75</strong>
+            </div>
+            <div class="spread-bar-row">
+              <span id="spread-lbl-worst">Walmart</span>
+              <div class="spread-track"><div class="spread-fill is-high" id="spread-fill-worst" style="width:100%"></div></div>
+              <strong id="spread-fee-worst">$10.95</strong>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -463,6 +604,18 @@ function buildHomePage() {
       <span>More Profit Charts &amp; Spread</span>
       <span class="mmb-arrow">▾</span>
     </button>
+
+    <!-- Decision-Ready Horizontal Profit Ranking Bar Chart -->
+    <section class="rank-section" id="profit-ranking" aria-label="Full Platform Profit Ranking">
+      <div class="rank-head">
+        <div>
+          <h2 id="rank-title">Profit by marketplace</h2>
+          <p class="rank-sub" id="rank-assumptions">Based on $49.99 sale · $15.00 COGS · $5.00 ship · excl. optional ads &amp; monthly plans</p>
+        </div>
+        <span class="rank-hint">Click any row to open calculator with your numbers →</span>
+      </div>
+      <div class="rank-list" id="profit-rank-list"></div>
+    </section>
 
     <div class="section-head" id="calculators">
       <h2>Marketplace Calculators</h2>
@@ -736,6 +889,14 @@ function buildPlatformPage(p) {
     })
     .join('');
 
+  const verify = PLATFORM_VERIFICATION[p.id] || {
+    sourceUrl: SITE.domain,
+    sourceName: 'Official fee schedule',
+    region: 'US (USD)',
+    monthly: 'Excludes optional monthly subscriptions',
+    fulfillment: 'Self-fulfilled shipping cost entered in inputs',
+  };
+
   const bodyHtml = `
     <div class="dash-top">
       <h1>${escapeHtml(p.h1)}</h1>
@@ -749,7 +910,18 @@ function buildPlatformPage(p) {
         <button type="button" class="soft-chip preset-chip" data-price="59.99">$59.99</button>
         <button type="button" class="soft-chip preset-chip" data-price="99.99">$99.99</button>
       </div>
-      <span class="toolbar-hint">${escapeHtml(p.shortName)} · ${SITE.year} Verified Rates</span>
+      <span class="toolbar-hint">${escapeHtml(p.shortName)} · ${escapeHtml(verify.region)} · Verified Dec ${SITE.year}</span>
+    </div>
+
+    <div class="sync-banner" id="sync-banner" hidden>
+      <div class="sync-banner-text">
+        <span class="sync-dot" aria-hidden="true"></span>
+        <span id="sync-banner-msg">Synced from Dashboard</span>
+      </div>
+      <div class="sync-banner-actions">
+        <button type="button" class="sync-btn" id="sync-apply-ads" hidden>Apply typical ads</button>
+        <button type="button" class="sync-btn sync-btn-ghost" id="sync-reset-btn">Use ${escapeHtml(p.shortName)} defaults</button>
+      </div>
     </div>
 
     <section class="calc-layout">
@@ -765,19 +937,19 @@ function buildPlatformPage(p) {
             ${renderArcGaugeSvg('calc')}
             <div class="gauge-center">
               <div class="gauge-val"><span class="currency">$</span><span id="calc-gauge-val">0.00</span></div>
-              <div class="gauge-sub">Net profit</div>
+              <div class="gauge-sub">Est. net profit</div>
             </div>
           </div>
 
           <div class="gauge-legend">
             <span class="legend-dot"><span class="dot" style="background:#f2542d"></span>Profit</span>
-            <span class="legend-dot"><span class="dot" style="background:#fbbf24"></span>Fees</span>
+            <span class="legend-dot"><span class="dot" style="background:#fbbf24"></span>Fees &amp; Ads</span>
             <span class="legend-dot"><span class="dot" style="background:#7b4bff"></span>Costs</span>
           </div>
 
           <div class="kpi-row">
             <div class="kpi">
-              <div class="kpi-title">Total Fees</div>
+              <div class="kpi-title">Platform Fees</div>
               <div id="kpi-fees" class="kpi-num">$0.00</div>
             </div>
             <div class="kpi">
@@ -791,6 +963,26 @@ function buildPlatformPage(p) {
           </div>
 
           <ul id="breakdown-list" class="breakdown-list"></ul>
+
+          <div class="trust-box">
+            <div class="trust-head">
+              <span class="trust-check">✓ Based on official ${escapeHtml(p.shortName)} ${escapeHtml(verify.region)} fee schedule</span>
+              <span class="trust-date">Last verified: Dec ${SITE.year}</span>
+            </div>
+            <div class="trust-links">
+              <a href="${escapeHtml(verify.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="trust-source-link">View official source (${escapeHtml(verify.sourceName)}) ↗</a>
+            </div>
+            <details class="trust-details">
+              <summary>Calculation methodology &amp; assumptions</summary>
+              <ul>
+                <li><strong>Region &amp; Currency:</strong> ${escapeHtml(verify.region)} · 2026 published rates</li>
+                <li><strong>Monthly Subscriptions:</strong> ${escapeHtml(verify.monthly)}</li>
+                <li><strong>Fulfillment &amp; Shipping:</strong> ${escapeHtml(verify.fulfillment)}</li>
+                <li><strong>Ads / Marketing Cost:</strong> Separated from Platform Fees so pure platform take-rate is never distorted</li>
+                <li><strong>Not Included:</strong> Customer returns/refunds, sales tax collected for buyer, and income tax</li>
+              </ul>
+            </details>
+          </div>
         </div>
 
         <div class="actions-row">
