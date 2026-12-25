@@ -1,9 +1,13 @@
 const fs = require('fs');
 const path = require('path');
-const { SITE, AFFILIATES, PLATFORMS, COMPARISONS } = require('./platforms');
+const { SITE, AFFILIATES, PLATFORMS, COMPARISONS } = fs.existsSync(path.join(__dirname, 'data', 'platforms.js'))
+  ? require('./data/platforms')
+  : require('./platforms');
 
 const DIST = path.join(__dirname, 'dist');
-const ASSETS = __dirname;
+const ASSETS = fs.existsSync(path.join(__dirname, 'assets', 'styles.css'))
+  ? path.join(__dirname, 'assets')
+  : __dirname;
 const BUILD_VER = Date.now().toString(36);
 
 function ensureDir(dir) {
@@ -24,10 +28,17 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#0b0e14"/>
-  <path d="M22 38a8 8 0 1 1 8-8h4a8 8 0 1 1-8 8" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/>
-  <circle cx="44" cy="24" r="4.5" fill="#7b4bff"/>
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="fp-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#875cff"/>
+      <stop offset="100%" stop-color="#6936f5"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#fp-bg)"/>
+  <path d="M21 16H45.2C46.8 16 47.6 17.9 46.5 19.1L40.8 25.1C40.1 25.8 39.2 26.2 38.2 26.2H21C18.8 26.2 17 24.4 17 22.2V20C17 17.8 18.8 16 21 16Z" fill="#ffffff"/>
+  <rect x="17" y="29.8" width="20.5" height="9" rx="4.5" fill="#ffffff"/>
+  <circle cx="21.5" cy="45" r="4.5" fill="#ffffff"/>
 </svg>`;
 
 const POPULARITY_ORDER = [
@@ -231,8 +242,8 @@ function renderLayout({ title, description, canonicalPath, activeSlug, jsonLd, b
     <div class="header-inner">
       <div class="header-top-row">
         <a class="brand" href="/">
-          <span class="brand-mark"><img src="/favicon.svg?v=${BUILD_VER}" alt="${escapeHtml(SITE.name)}" width="30" height="30" /></span>
-          <span>${escapeHtml(SITE.name)}</span>
+          <span class="brand-mark"><img src="/favicon.svg?v=${BUILD_VER}" alt="${escapeHtml(SITE.name)}" width="38" height="38" /></span>
+          <span class="brand-wordmark">Fee<em>Pilot</em></span>
         </a>
         <div class="header-actions">
           <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle dark mode">🌙 Dark</button>
@@ -305,10 +316,15 @@ function buildHomePage() {
       <div class="chip-group">
         <button type="button" class="soft-chip home-preset" data-price="24.99" data-cost="7">$24.99<span class="hide-mobile"> Order</span></button>
         <button type="button" class="soft-chip home-preset active" data-price="49.99" data-cost="15">$49.99<span class="hide-mobile"> Order</span></button>
-        <button type="button" class="soft-chip home-preset" data-price="99.00" data-cost="32">$99<span class="hide-mobile">.00 Order</span></button>
-        <button type="button" class="soft-chip home-preset" data-price="199.00" data-cost="65">$199<span class="hide-mobile">.00 Order</span></button>
+        <button type="button" class="soft-chip home-preset" data-price="99.00" data-cost="32">$99.00<span class="hide-mobile"> Order</span></button>
+        <button type="button" class="soft-chip home-preset" data-price="199.00" data-cost="65">$199.00<span class="hide-mobile"> Order</span></button>
       </div>
-      <span class="toolbar-hint">2026 Verified Fee Rates · 100% Local</span>
+      <div class="chip-group" role="group" aria-label="Compare platform group">
+        <button type="button" class="soft-chip home-scope active" data-scope="marketplace">Marketplaces</button>
+        <button type="button" class="soft-chip home-scope" data-scope="resale">Resale</button>
+        <button type="button" class="soft-chip home-scope" data-scope="payment">Payments</button>
+        <button type="button" class="soft-chip home-scope" data-scope="all">All 16</button>
+      </div>
     </div>
 
     <!-- Dribbble-style 3-Column Asymmetric Bento Hero -->
@@ -410,7 +426,7 @@ function buildHomePage() {
       <div class="bento-card spark-card">
         <div class="bento-card-head">
           <h2 class="bento-card-title">Avg. margin</h2>
-          <span class="pill-mini">16 platforms</span>
+          <span class="pill-mini" id="home-scope-pill">7 marketplaces</span>
         </div>
         <div class="spark-body">
           <div>
@@ -533,9 +549,9 @@ function buildHomePage() {
               },
               {
                 tag: 'DTC Brand · $50 Product',
-                bigNum: '+$9.50',
+                bigNum: '+$8.97',
                 subHead: 'extra margin for ad spend',
-                detail: 'Shopify Basic (2.9% + $0.30 = $1.75) vs Amazon FBA (15% + $3.22+ = $10.72+) leaves more room to scale.',
+                detail: 'Shopify Basic (2.9% + $0.30 = $1.75) vs Amazon FBA (15% + $3.22 = $10.72) saves $8.97 per order.',
                 pill: 'Shopify vs Amazon',
                 href: '/shopify-vs-amazon-fba-fees/',
                 accent: '#5e8e3e',

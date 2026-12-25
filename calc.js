@@ -748,23 +748,31 @@
     const homeShipEl = document.getElementById('home-ship');
 
     const MODELS = [
-      { id: 'vinted', name: 'Vinted', fee: () => 0 },
-      { id: 'shopify', name: 'Shopify', fee: (p) => p * 0.029 + 0.3 },
-      { id: 'stripe', name: 'Stripe', fee: (p) => p * 0.029 + 0.3 },
-      { id: 'depop', name: 'Depop', fee: (p) => p * 0.033 + 0.45 },
-      { id: 'paypal', name: 'PayPal', fee: (p) => p * 0.0299 + 0.49 },
-      { id: 'temu', name: 'Temu', fee: (p) => p * 0.05 },
-      { id: 'tiktok', name: 'TikTok', fee: (p) => p * 0.06 },
-      { id: 'etsy', name: 'Etsy', fee: (p) => 0.2 + p * 0.095 + 0.25 },
-      { id: 'mercari', name: 'Mercari', fee: (p) => p * 0.1 },
-      { id: 'whatnot', name: 'Whatnot', fee: (p) => p * 0.109 + 0.3 },
-      { id: 'stockx', name: 'StockX', fee: (p) => p * 0.12 },
-      { id: 'grailed', name: 'Grailed', fee: (p) => p * 0.1249 + 0.49 },
-      { id: 'ebay', name: 'eBay', fee: (p) => p * 0.136 + (p <= 10 ? 0.3 : 0.4) },
-      { id: 'poshmark', name: 'Poshmark', fee: (p) => (p < 15 ? 2.95 : p * 0.2) },
-      { id: 'amazon', name: 'Amazon', fee: (p) => p * 0.15 + 3.22 },
-      { id: 'walmart', name: 'Walmart', fee: (p) => p * 0.15 + 3.45 },
+      { id: 'vinted', name: 'Vinted', group: 'resale', zeroSellerFee: true, fee: () => 0 },
+      { id: 'shopify', name: 'Shopify', group: 'marketplace', fee: (p) => p * 0.029 + 0.3 },
+      { id: 'stripe', name: 'Stripe', group: 'payment', fee: (p) => p * 0.029 + 0.3 },
+      { id: 'depop', name: 'Depop', group: 'resale', fee: (p) => p * 0.033 + 0.45 },
+      { id: 'paypal', name: 'PayPal', group: 'payment', fee: (p) => p * 0.0299 + 0.49 },
+      { id: 'temu', name: 'Temu', group: 'marketplace', fee: (p) => p * 0.05 },
+      { id: 'tiktok', name: 'TikTok', group: 'marketplace', fee: (p) => p * 0.06 },
+      { id: 'etsy', name: 'Etsy', group: 'marketplace', fee: (p) => 0.2 + p * 0.095 + 0.25 },
+      { id: 'mercari', name: 'Mercari', group: 'resale', fee: (p) => p * 0.1 },
+      { id: 'whatnot', name: 'Whatnot', group: 'resale', fee: (p) => p * 0.109 + 0.3 },
+      { id: 'stockx', name: 'StockX', group: 'resale', fee: (p) => p * 0.12 },
+      { id: 'grailed', name: 'Grailed', group: 'resale', fee: (p) => p * 0.1249 + 0.49 },
+      { id: 'ebay', name: 'eBay', group: 'marketplace', fee: (p) => p * 0.136 + (p <= 10 ? 0.3 : 0.4) },
+      { id: 'poshmark', name: 'Poshmark', group: 'resale', fee: (p) => (p < 15 ? 2.95 : p * 0.2) },
+      { id: 'amazon', name: 'Amazon', group: 'marketplace', fee: (p) => p * 0.15 + 3.22 },
+      { id: 'walmart', name: 'Walmart', group: 'marketplace', fee: (p) => p * 0.15 + 3.45 },
     ];
+
+    let activeScope = 'marketplace';
+    const SCOPE_LABELS = {
+      marketplace: '7 marketplaces',
+      resale: '7 resale apps',
+      payment: '2 payment processors',
+      all: '16 platforms',
+    };
 
     function updateHomeBento() {
       const price = Math.max(0, parseFloat(homePriceEl.value) || 0);
@@ -772,12 +780,20 @@
       const ship = Math.max(0, parseFloat(homeShipEl.value) || 0);
       const totalCost = cost + ship;
 
-      const results = MODELS.map((m) => {
+      const allResults = MODELS.map((m) => {
         const fee = price > 0 ? m.fee(price) : 0;
         const profit = price - fee - totalCost;
         const margin = price > 0 ? (profit / price) * 100 : 0;
         return { ...m, fee, profit, margin };
       }).sort((a, b) => b.profit - a.profit);
+
+      const results =
+        activeScope === 'all'
+          ? allResults
+          : allResults.filter((m) => m.group === activeScope);
+
+      const scopePill = document.getElementById('home-scope-pill');
+      if (scopePill) scopePill.textContent = SCOPE_LABELS[activeScope] || '16 platforms';
 
       const best = results[0];
       const worst = results[results.length - 1];
@@ -793,15 +809,25 @@
       if (vcardBestName) vcardBestName.textContent = best.name;
       if (homeGrossOut) animateNumber(homeGrossOut, best.profit, fmt, 320);
 
-      // Update middle-top 3 bar columns (Top 3 platforms)
+      // Update middle-top 3 bar columns (Best, Mid, Highest-fee comparison)
       const bestTopVal = document.getElementById('bento-best-val');
       if (bestTopVal) animateNumber(bestTopVal, best.profit, (v) => v.toFixed(2), 360);
-      const top3 = [results[0], results[Math.floor(results.length / 2)], results[results.length - 1]]; // Best, Mid, Highest-fee comparison
+      const top3 =
+        results.length >= 3
+          ? [results[0], results[Math.floor(results.length / 2)], results[results.length - 1]]
+          : results.slice(0, 3);
       const maxP = Math.max(...top3.map((x) => Math.max(x.profit, 1)), 1);
-      top3.forEach((item, i) => {
+      [0, 1, 2].forEach((i) => {
         const valEl = document.getElementById(`col-val-${i}`);
         const barEl = document.getElementById(`col-bar-${i}`);
         const lblEl = document.getElementById(`col-lbl-${i}`);
+        const colWrap = barEl ? barEl.closest('.bar-col') : null;
+        const item = top3[i];
+        if (!item) {
+          if (colWrap) colWrap.hidden = true;
+          return;
+        }
+        if (colWrap) colWrap.hidden = false;
         if (valEl) valEl.textContent = fmt(item.profit);
         if (lblEl) lblEl.textContent = item.name;
         if (barEl) {
@@ -843,12 +869,21 @@
       if (violetSaveEl) animateNumber(violetSaveEl, savings, fmt, 360);
       if (violetDescEl) violetDescEl.textContent = `${best.name} vs ${worst.name}`;
 
-      // Update live profit preview inside the 6 big cards below!
-      results.forEach((r) => {
+      // Update live profit preview inside all 16 platform cards below
+      allResults.forEach((r) => {
         const el = document.getElementById(`card-live-${r.id}`);
         if (el) el.textContent = fmt(r.profit);
       });
     }
+
+    document.querySelectorAll('.home-scope').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.home-scope').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeScope = btn.getAttribute('data-scope') || 'marketplace';
+        updateHomeBento();
+      });
+    });
 
     document.querySelectorAll('.home-preset').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1197,10 +1232,148 @@
       shippingCostEl.value = platform.defaults.shippingCost;
       extraPercentEl.value = platform.defaults.extraPercent;
       categoryEl.value = platform.defaults.category;
+      categoryEl.dispatchEvent(new Event('fp-sync'));
       targetProfitEl.value = 15;
       recalculate();
     });
   }
 
+  // ==========================================
+  // CUSTOM FINTECH SELECT DROPDOWN (.fp-select)
+  // ==========================================
+  function initCustomSelect(selectEl) {
+    if (!selectEl || selectEl.dataset.fpEnhanced === '1') return;
+    selectEl.dataset.fpEnhanced = '1';
+
+    const splitLabel = (txt) => {
+      const m = String(txt || '').match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+      if (m) return { main: m[1].trim(), meta: m[2].trim() };
+      return { main: String(txt || '').trim(), meta: '' };
+    };
+
+    const wrap = document.createElement('div');
+    wrap.className = 'fp-select';
+    selectEl.parentNode.insertBefore(wrap, selectEl);
+    wrap.appendChild(selectEl);
+    selectEl.classList.add('fp-select-native');
+    selectEl.tabIndex = -1;
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'fp-select-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.innerHTML =
+      '<span class="fp-select-val"><span class="fp-select-main"></span><span class="fp-select-meta" hidden></span></span>' +
+      '<span class="fp-select-chevron" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>';
+
+    const menu = document.createElement('div');
+    menu.className = 'fp-select-menu';
+    menu.setAttribute('role', 'listbox');
+
+    wrap.appendChild(trigger);
+    wrap.appendChild(menu);
+
+    const mainEl = trigger.querySelector('.fp-select-main');
+    const metaEl = trigger.querySelector('.fp-select-meta');
+    const hostCard = wrap.closest('.calc-inputs-card');
+    const optButtons = [];
+
+    Array.from(selectEl.options).forEach((opt) => {
+      const parsed = splitLabel(opt.textContent);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fp-select-opt';
+      btn.setAttribute('role', 'option');
+      btn.dataset.val = opt.value;
+      btn.innerHTML =
+        `<span class="fp-select-opt-left"><span class="fp-select-opt-name"></span>${
+          parsed.meta ? '<span class="fp-select-opt-meta"></span>' : ''
+        }</span>` +
+        `<span class="fp-select-check" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`;
+      btn.querySelector('.fp-select-opt-name').textContent = parsed.main;
+      if (parsed.meta) btn.querySelector('.fp-select-opt-meta').textContent = parsed.meta;
+      btn.addEventListener('click', () => {
+        if (selectEl.value !== opt.value) {
+          selectEl.value = opt.value;
+          selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        syncUI();
+        closeMenu();
+        trigger.focus();
+      });
+      menu.appendChild(btn);
+      optButtons.push(btn);
+    });
+
+    function syncUI() {
+      const activeOpt = selectEl.options[selectEl.selectedIndex] || selectEl.options[0];
+      const parsed = splitLabel(activeOpt ? activeOpt.textContent : '');
+      mainEl.textContent = parsed.main;
+      if (parsed.meta) {
+        metaEl.textContent = parsed.meta;
+        metaEl.hidden = false;
+      } else {
+        metaEl.hidden = true;
+      }
+      optButtons.forEach((b) => {
+        const sel = b.dataset.val === selectEl.value;
+        b.classList.toggle('is-selected', sel);
+        b.setAttribute('aria-selected', sel ? 'true' : 'false');
+      });
+    }
+
+    function openMenu() {
+      wrap.classList.add('is-open');
+      trigger.setAttribute('aria-expanded', 'true');
+      if (hostCard) hostCard.classList.add('has-open-select');
+      const cur = menu.querySelector('.fp-select-opt.is-selected');
+      if (cur) cur.scrollIntoView({ block: 'nearest' });
+    }
+
+    function closeMenu() {
+      wrap.classList.remove('is-open');
+      trigger.setAttribute('aria-expanded', 'false');
+      if (hostCard) hostCard.classList.remove('has-open-select');
+    }
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (wrap.classList.contains('is-open')) closeMenu();
+      else openMenu();
+    });
+
+    trigger.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        if (!wrap.classList.contains('is-open')) {
+          openMenu();
+        } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          const idx = optButtons.findIndex((b) => b.dataset.val === selectEl.value);
+          const next = (idx + (e.key === 'ArrowDown' ? 1 : -1) + optButtons.length) % optButtons.length;
+          selectEl.value = optButtons[next].dataset.val;
+          selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+          syncUI();
+        }
+      } else if (e.key === 'Escape') {
+        closeMenu();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!wrap.contains(e.target)) closeMenu();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && wrap.classList.contains('is-open')) {
+        closeMenu();
+        trigger.focus();
+      }
+    });
+    selectEl.addEventListener('change', syncUI);
+    selectEl.addEventListener('fp-sync', syncUI);
+    syncUI();
+  }
+
+  initCustomSelect(categoryEl);
   recalculate();
 })();
