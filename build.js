@@ -44,20 +44,20 @@ const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"
 const POPULARITY_ORDER = [
   'amazon',
   'tiktok',
+  'temu',
+  'poshmark',
+  'depop',
   'etsy',
   'ebay',
   'shopify',
-  'walmart',
-  'paypal',
-  'stripe',
-  'poshmark',
-  'depop',
   'mercari',
+  'paypal',
+  'walmart',
+  'stripe',
   'whatnot',
   'stockx',
   'vinted',
   'grailed',
-  'temu',
 ];
 
 const SORTED_PLATFORMS = [...PLATFORMS].sort((a, b) => {
