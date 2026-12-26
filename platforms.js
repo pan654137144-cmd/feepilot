@@ -45,10 +45,17 @@ const PLATFORMS = [
     shortName: 'TikTok Shop',
     badge: 'Hot in 2026',
     color: '#fe2c55',
-    title: 'TikTok Shop Fee Calculator (2026) — Seller Profit & Commission',
+    title: 'TikTok Shop Fee Calculator (2026) — Fees & Net Profit',
     metaDescription:
-      'Free 2026 TikTok Shop seller fee calculator. Instantly calculate referral fees, affiliate commissions, shipping costs, net profit, and target selling price.',
+      'Free 2026 TikTok Shop fee calculator with no signup required. Estimate category referral fees, affiliate commissions, shipping, and expected net profit.',
     h1: 'TikTok Shop Fee & Profit Calculator',
+    heroLead:
+      'Estimate your TikTok Shop US referral fee, affiliate commission, and expected net profit per order—free, no signup required.',
+    howToSteps: [
+      { title: 'Pick category & affiliate rate', desc: 'Select your TikTok Shop category tier and creator commission %.' },
+      { title: 'Enter price & costs', desc: 'Add selling price, product cost (COGS), and your shipping cost.' },
+      { title: 'Check net profit & target price', desc: 'See estimated referral fees, margin, or solve your break-even listing price.' },
+    ],
     subtitle:
       'Estimate your exact TikTok Shop US referral fee, affiliate creator commission, shipping cost, and net profit margin in seconds.',
     defaults: {
@@ -63,27 +70,31 @@ const PLATFORMS = [
     },
     categories: [
       { id: 'standard', label: 'Standard Categories (6% Referral Fee)', rate: 0.06 },
-      { id: 'jewelry', label: 'Fine Jewelry / Collectibles (5% Referral Fee)', rate: 0.05 },
+      { id: 'jewelry', label: 'Fine Jewelry / Pre-Owned (5% Referral Fee)', rate: 0.05 },
       { id: 'electronics', label: 'Electronics / Accessories (6% Referral Fee)', rate: 0.06 },
     ],
     feeRows: [
-      ['Referral Fee (Standard US)', '6% of (Item Price + Buyer Shipping - Seller Discount)'],
-      ['Affiliate Creator Commission', 'Optional: 5% – 20% (you set the rate)'],
+      ['Referral Fee (US Categories)', '6% standard (5% on eligible fine jewelry & pre-owned)'],
+      ['Affiliate Creator Commission', 'Optional: typically 10% – 20% (you set the rate)'],
       ['Payment Processing', 'Included in the referral fee'],
       ['Listing Fee', '$0.00 (Free to list)'],
     ],
     faqs: [
       {
         q: 'How much does TikTok Shop charge sellers in 2026?',
-        a: 'TikTok Shop US charges a standard 6% referral fee on most product categories, calculated on the customer payment (item price plus buyer-paid shipping). Listing products is free, and payment processing is already included.',
+        a: 'TikTok Shop US charges 6% on most categories and 5% on eligible fine jewelry and pre-owned items, calculated on item price plus buyer-paid shipping minus seller discounts. Payment processing is included.',
       },
       {
         q: 'How do TikTok Shop affiliate commissions work?',
-        a: 'If a creator sells your product through an affiliate link or video, you pay the commission percentage you configured (commonly 10% to 15%) on top of TikTok Shop’s referral fee. You only pay when an order is completed.',
+        a: 'When a creator drives a completed order through an affiliate link or video, you pay the affiliate rate you set (often 10% to 20%) in addition to the referral fee.',
       },
       {
-        q: 'How can I price my product for a target profit margin?',
-        a: 'Use the "Reverse Target Profit" box right inside the calculator above—enter how much net profit you want per order, and FeePilot calculates the exact selling price you need to list.',
+        q: 'Are affiliate commissions included in TikTok Shop platform fees?',
+        a: 'No. We separate affiliate commissions from platform referral fees so you can see both TikTok Shop’s base take-rate and your marketing spend clearly.',
+      },
+      {
+        q: 'How can I price a product for a target net profit on TikTok Shop?',
+        a: 'Enter your desired net profit in the Reverse Target Profit Solver inside the calculator to calculate the listing price needed after referral fees, affiliate commission, and shipping.',
       },
     ],
   },
@@ -110,10 +121,10 @@ const PLATFORMS = [
       category: 'us',
     },
     categories: [
-      { id: 'us', label: 'United States (3% + $0.25 Processing)', rate: 0.03, fixed: 0.25 },
-      { id: 'uk', label: 'United Kingdom (4% + £0.20 Processing)', rate: 0.04, fixed: 0.2 },
-      { id: 'ca', label: 'Canada (3% + $0.25 Processing)', rate: 0.03, fixed: 0.25 },
-      { id: 'eu', label: 'European Union (4% + €0.30 Processing)', rate: 0.04, fixed: 0.3 },
+      { id: 'us', label: 'United States (3% + $0.25 Processing)', rate: 0.03, fixed: 0.25, currency: '$', currencyCode: 'USD', regionLabel: 'US (USD)' },
+      { id: 'uk', label: 'United Kingdom (4% + £0.20 Processing)', rate: 0.04, fixed: 0.2, currency: '£', currencyCode: 'GBP', regionLabel: 'UK (GBP)' },
+      { id: 'ca', label: 'Canada (3% + C$0.25 Processing)', rate: 0.03, fixed: 0.25, currency: 'C$', currencyCode: 'CAD', regionLabel: 'Canada (CAD)' },
+      { id: 'eu', label: 'European Union (4% + €0.30 Processing)', rate: 0.04, fixed: 0.3, currency: '€', currencyCode: 'EUR', regionLabel: 'EU (EUR)' },
     ],
     feeRows: [
       ['Listing Fee', '$0.20 per item listed (renews every 4 months or when sold)'],
@@ -192,12 +203,20 @@ const PLATFORMS = [
     shortName: 'Depop',
     badge: '0% Selling Fee',
     color: '#ff2300',
-    title: 'Depop Fee Calculator (2026) — 0% Selling Fee & Profit',
+    title: 'Depop Fee Calculator (2026) — US & UK Fees & Profit',
     metaDescription:
-      'Updated 2026 Depop fee calculator for US & UK sellers. Calculate Depop Payments (3.3% + $0.45), optional 8% Boosted Listing fee, shipping, and profit.',
+      'Free 2026 Depop fee calculator for US ($) and UK (£) sellers. Estimate Depop Payments, optional 12% Boosted Listings, shipping, and expected net profit.',
     h1: 'Depop Fee & Profit Calculator',
+    heroLead:
+      'Calculate Depop fees and expected net profit across US ($ USD) and UK (£ GBP)—select your selling region below to switch rates and currency automatically.',
+    showRegionBanner: true,
+    howToSteps: [
+      { title: 'Select region & Boost rate', desc: 'Pick US ($), UK (£), or Other Regions, and enter 12% if sold via Boosted Listings.' },
+      { title: 'Enter price, shipping & cost', desc: 'Add item sale price, buyer-paid shipping, and your item and postage costs.' },
+      { title: 'Review fees & payout', desc: 'See estimated Depop Payments processing fees, profit margin, or target listing price.' },
+    ],
     subtitle:
-      'Depop removed its 10% selling fee in the US & UK—calculate your exact Depop Payments processing fee, optional 8% Boost fee, and take-home profit.',
+      'Depop removed its 10% selling fee in the US & UK—calculate your exact Depop Payments processing fee, optional 12% Boost fee, and take-home profit.',
     defaults: {
       salePrice: 32.0,
       shippingCharged: 5.99,
@@ -205,28 +224,37 @@ const PLATFORMS = [
       shippingCost: 5.99,
       extraPercent: 0,
       extraLabel: 'Boosted Listing Fee (%)',
-      extraHelp: 'Enter 8 if the item sells via Depop Boosted Listings, otherwise 0',
+      extraHelp: 'Enter 12 if sold via Depop Boosted Listings in the US/UK (8% in AU), otherwise 0',
       category: 'us',
     },
     categories: [
-      { id: 'us', label: 'United States (0% Selling + 3.3% + $0.45)', rate: 0.033, fixed: 0.45 },
-      { id: 'uk', label: 'United Kingdom (0% Selling + 2.9% + £0.30)', rate: 0.029, fixed: 0.3 },
-      { id: 'other', label: 'Other Regions (10% Selling + 3.3% + $0.45)', rate: 0.133, fixed: 0.45 },
+      { id: 'us', label: 'United States (0% Selling + 3.3% + $0.45)', rate: 0.033, fixed: 0.45, currency: '$', currencyCode: 'USD', regionLabel: 'US (USD)' },
+      { id: 'uk', label: 'United Kingdom (0% Selling + 2.9% + £0.30)', rate: 0.029, fixed: 0.3, currency: '£', currencyCode: 'GBP', regionLabel: 'UK (GBP)' },
+      { id: 'other', label: 'Other Regions (10% Selling + 3.3% + $0.45)', rate: 0.133, fixed: 0.45, currency: '$', currencyCode: 'USD', regionLabel: 'International (USD)' },
     ],
     feeRows: [
-      ['Depop Selling Fee (US & UK)', '0% (Removed for US & UK sellers)'],
-      ['Depop Payments Processing (US)', '3.3% + $0.45 per transaction'],
-      ['Boosted Listings (Optional)', '8% of total sale amount if sold via Boost'],
-      ['Listing Fee', '$0.00 (Free to list)'],
+      ['Depop Selling Fee (US & UK)', '0% (Removed for US, UK & AU sellers)'],
+      ['Depop Payments (US / UK)', '3.3% + $0.45 (US) · 2.9% + £0.30 (UK)'],
+      ['Other Regions Selling Fee', '10% selling fee + regional payment processing'],
+      ['Boosted Listings (Optional)', '12% of total sale in US & UK (8% in AU) when attributed'],
+      ['Listing Fee', '$0.00 / £0.00 (Free to list)'],
     ],
     faqs: [
       {
-        q: 'Does Depop still charge a 10% selling fee?',
-        a: 'No—Depop eliminated its 10% selling fee for US and UK sellers. Sellers now only pay the standard payment processing fee (3.3% + $0.45 in the US) plus an optional 8% fee if the item sells through a Boosted Listing.',
+        q: 'Does Depop charge selling fees in the US or UK in 2026?',
+        a: 'No—Depop eliminated its 10% selling fee for US and UK sellers. Sellers pay only Depop Payments processing (3.3% + $0.45 in the US, or 2.9% + £0.30 in the UK) unless an item sells via Boosted Listings.',
       },
       {
-        q: 'Is Depop Boosted Listings worth the 8% fee?',
-        a: 'You only pay the 8% Boost fee if a buyer purchases within 28 days of clicking your boosted tile. Use this calculator with 8% in the Boost field to verify your margin before boosting low-cost items.',
+        q: 'What is the Depop UK payment processing fee?',
+        a: 'For UK sellers, Depop charges 0% selling fee plus 2.9% + £0.30 Depop Payments processing on the total transaction amount (item price plus buyer-paid shipping). Switch the selector above to United Kingdom to calculate directly in GBP (£).',
+      },
+      {
+        q: 'How does the Depop Boosted Listings fee work?',
+        a: 'You only pay the Boosted Listings fee (12% in the US and UK, 8% in Australia) if a buyer purchases within 28 days of viewing your boosted tile. Enter 12 in the Boosted Listing field above to test your margin.',
+      },
+      {
+        q: 'When does Depop still charge a 10% selling fee?',
+        a: 'Sellers outside the US, UK, and Australia still pay Depop’s 10% selling fee on item price and shipping in addition to payment processing.',
       },
     ],
   },
@@ -279,10 +307,17 @@ const PLATFORMS = [
     shortName: 'PayPal',
     badge: 'Freelance & Biz',
     color: '#003087',
-    title: 'PayPal Fee Calculator (2026) — Goods & Services + Reverse',
+    title: 'PayPal Fee Calculator (2026) — Fee & Invoice Amount',
     metaDescription:
-      'Free 2026 PayPal fee calculator. Instantly see how much PayPal takes (2.99% + $0.49 or 3.49% + $0.49) and how much to invoice to receive an exact amount.',
+      'Free 2026 PayPal fee calculator with no signup required. Estimate PayPal fees by payment type and see how much to invoice to net your target amount.',
     h1: 'PayPal Fee & Invoice Calculator',
+    heroLead:
+      'See estimated PayPal fees by payment type—and calculate how much to request so you receive your exact target net payout.',
+    howToSteps: [
+      { title: 'Choose payment type & FX', desc: 'Select Standard Card, PayPal Checkout/Invoicing, QR, or Charity plus any 1.5% international fee.' },
+      { title: 'Enter amount or target payout', desc: 'Type the gross payment amount—or put your desired payout in Reverse Target Profit.' },
+      { title: 'See fees & invoice total', desc: 'Check estimated PayPal deductions, net payout, or the exact amount to invoice your client.' },
+    ],
     subtitle:
       'Calculate exact PayPal Goods & Services, Checkout, and International fees—plus instantly see how much to request so you receive your exact target amount.',
     defaults: {
@@ -296,25 +331,29 @@ const PLATFORMS = [
       category: 'standard',
     },
     categories: [
-      { id: 'standard', label: 'US Standard Goods & Services (2.99% + $0.49)', rate: 0.0299, fixed: 0.49 },
-      { id: 'checkout', label: 'PayPal Checkout / Invoicing (3.49% + $0.49)', rate: 0.0349, fixed: 0.49 },
+      { id: 'standard', label: 'US Standard Card / Commercial (2.99% + $0.49)', rate: 0.0299, fixed: 0.49 },
+      { id: 'checkout', label: 'PayPal Checkout / Invoicing / Venmo (3.49% + $0.49)', rate: 0.0349, fixed: 0.49 },
       { id: 'qr', label: 'QR Code Transactions > $10 (1.90% + $0.10)', rate: 0.019, fixed: 0.1 },
       { id: 'charity', label: 'Confirmed Charity (1.99% + $0.49)', rate: 0.0199, fixed: 0.49 },
     ],
     feeRows: [
-      ['Standard Commercial / Goods & Services', '2.99% + $0.49 (US Domestic)'],
-      ['PayPal Checkout / Online Invoicing', '3.49% + $0.49 (US Domestic)'],
-      ['International Commercial Surcharge', '+1.50% additional fee'],
+      ['Standard Card / Commercial Processing', '2.99% + $0.49 (US Domestic)'],
+      ['PayPal Checkout / Invoicing / Venmo', '3.49% + $0.49 (US Domestic)'],
+      ['International Commercial Surcharge', '+1.50% cross-border fee (+FX spread if converting)'],
       ['Friends & Family (Balance / Bank)', '$0.00 (No buyer/seller protection)'],
     ],
     faqs: [
       {
         q: 'How much does PayPal take from $100 in 2026?',
-        a: 'Under the US Standard Goods & Services rate (2.99% + $0.49), PayPal takes $3.48 from a $100 payment, leaving you with $96.52. Under PayPal Checkout (3.49% + $0.49), PayPal takes $3.98, leaving $96.02.',
+        a: 'Under Standard Card / Commercial processing (2.99% + $0.49), PayPal takes $3.48 from a $100 payment, leaving $96.52. Under PayPal Checkout or Invoicing (3.49% + $0.49), PayPal takes $3.98, leaving $96.02.',
       },
       {
-        q: 'How much should I ask for to receive an exact amount after PayPal fees?',
-        a: 'Enter your desired take-home amount in the "Reverse Target Profit" box right in the calculator—FeePilot solves the exact invoice amount automatically so you get every cent you expect.',
+        q: 'How much should I ask for to receive $100 after PayPal fees?',
+        a: 'Enter 100 in the Reverse Target Profit Solver above: at 2.99% + $0.49, request $103.59 to net $100.00; for PayPal Checkout / Invoicing (3.49% + $0.49), request $104.12.',
+      },
+      {
+        q: 'Does PayPal charge more for international payments?',
+        a: 'Yes. US commercial cross-border transactions typically carry an additional 1.50% international surcharge on top of the domestic rate (plus a currency conversion spread if PayPal converts currencies).',
       },
     ],
   },
@@ -324,10 +363,17 @@ const PLATFORMS = [
     shortName: 'Poshmark',
     badge: 'Flat 20%',
     color: '#7f0353',
-    title: 'Poshmark Fee Calculator (2026) — $2.95 & 20% Commission',
+    title: 'Poshmark Fee Calculator (2026) — Fees & Net Profit',
     metaDescription:
-      'Free 2026 Poshmark fee calculator. Instantly calculate the $2.95 flat fee under $15 or 20% commission on $15+ sales, shipping discounts, and net profit.',
+      'Free 2026 Poshmark fee calculator with no signup required. Estimate selling fees ($2.95 under $15 or 20% above), shipping discounts, and expected net profit.',
     h1: 'Poshmark Fee & Profit Calculator',
+    heroLead:
+      'See Poshmark selling fees, shipping discounts, and your expected net profit in seconds—supports US ($) and Canada (C$) tiers.',
+    howToSteps: [
+      { title: 'Choose US ($) or Canada (C$)', desc: 'Select your Poshmark marketplace tier and optional offer buffer.' },
+      { title: 'Enter listing price & shipping', desc: 'Add listing price, item cost (COGS), and any shipping discount you cover.' },
+      { title: 'Check net payout & pricing', desc: 'Review Poshmark’s $2.95 flat fee or 20% commission and expected net take-home profit.' },
+    ],
     subtitle:
       'Instantly calculate Poshmark’s $2.95 flat fee for sales under $15, 20% commission on $15+ orders, closet clear-out shipping discounts, and real profit.',
     defaults: {
@@ -341,23 +387,27 @@ const PLATFORMS = [
       category: 'us',
     },
     categories: [
-      { id: 'us', label: 'US Standard ($2.95 under $15 · 20% on $15+)', rate: 0.2, flatUnder15: 2.95 },
-      { id: 'ca', label: 'Canada ($3.95 under C$20 · 20% on C$20+)', rate: 0.2, flatUnder15: 3.95 },
+      { id: 'us', label: 'US Standard ($2.95 under $15 · 20% on $15+)', rate: 0.2, flatUnder15: 2.95, currency: '$', currencyCode: 'USD', regionLabel: 'US (USD)' },
+      { id: 'ca', label: 'Canada (C$3.95 under C$20 · 20% on C$20+)', rate: 0.2, flatUnder15: 3.95, currency: 'C$', currencyCode: 'CAD', regionLabel: 'Canada (CAD)' },
     ],
     feeRows: [
-      ['Sales Under $15 (US)', '$2.95 flat commission'],
-      ['Sales $15 and Above (US)', '20% flat commission'],
+      ['Sales Under $15 (US) / C$20 (CA)', '$2.95 USD flat (C$3.95 CAD flat)'],
+      ['Sales $15+ (US) / C$20+ (CA)', '20% flat commission'],
       ['Payment Processing', 'Included in Poshmark commission'],
       ['Listing Fee', '$0.00 (Free to list)'],
     ],
     faqs: [
       {
         q: 'How much does Poshmark take from a $50 sale in 2026?',
-        a: 'On any sale of $15 or more in the US, Poshmark takes a flat 20% commission—so on a $50 sale, Poshmark takes $10.00 and you keep $40.00 (minus any shipping discount you offered).',
+        a: 'On any US sale of $15 or more, Poshmark takes a flat 20% commission—so on a $50 sale, Poshmark takes $10.00 and you keep $40.00 before item cost or shipping discounts.',
+      },
+      {
+        q: 'Why does Poshmark charge $2.95 on sales under $15?',
+        a: 'Poshmark applies a $2.95 minimum flat fee on US orders under $15 to cover payment processing and marketplace support. At exactly $15.00, the 20% tier ($3.00) begins.',
       },
       {
         q: 'Who pays for shipping on Poshmark?',
-        a: 'The buyer pays for the prepaid USPS Priority Mail label by default, unless you send an Offer to Likers with a shipping discount (enter your shipping discount in "Your Shipping Cost" above).',
+        a: 'Buyers normally pay for the prepaid USPS Priority Mail label. If you send an Offer to Likers with a shipping discount, enter only the portion you cover in "Your Shipping Cost".',
       },
     ],
   },
@@ -561,7 +611,7 @@ const PLATFORMS = [
       { id: 'us_card', label: 'US Standard Online Card (2.9% + $0.30)', rate: 0.029, fixed: 0.3 },
       { id: 'manual', label: 'Manually Keyed / Virtual Terminal (3.4% + $0.30)', rate: 0.034, fixed: 0.3 },
       { id: 'link_ach', label: 'ACH Direct Debit (0.8%, capped at $5)', rate: 0.008, fixed: 0, cap: 5 },
-      { id: 'uk_card', label: 'UK Standard Card (1.5% + £0.20)', rate: 0.015, fixed: 0.2 },
+      { id: 'uk_card', label: 'UK Standard Card (1.5% + £0.20)', rate: 0.015, fixed: 0.2, currency: '£', currencyCode: 'GBP', regionLabel: 'UK (GBP)' },
     ],
     feeRows: [
       ['US Domestic Card Payments', '2.9% + $0.30 per successful charge'],

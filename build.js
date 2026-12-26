@@ -140,7 +140,7 @@ const PLATFORM_VERIFICATION = {
     sourceName: 'paypal.com/us/business-fees',
     region: 'US Commercial (USD)',
     monthly: '$0/mo subscription',
-    fulfillment: 'Payment processor only (marketplace commissions not applicable)',
+    fulfillment: 'Payment processor only (2.99% + $0.49 Standard Card / 3.49% + $0.49 Checkout)',
   },
   stripe: {
     sourceUrl: 'https://stripe.com/pricing',
@@ -152,16 +152,16 @@ const PLATFORM_VERIFICATION = {
   poshmark: {
     sourceUrl: 'https://poshmark.com/faq',
     sourceName: 'poshmark.com/faq',
-    region: 'US / CA (USD)',
+    region: 'US / CA (USD / CAD)',
     monthly: '$0/mo subscription',
     fulfillment: 'Buyer normally pays shipping; enter shipping discount only if offered',
   },
   depop: {
     sourceUrl: 'https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Selling-fees',
-    sourceName: 'depop.com selling fees',
-    region: 'US / UK 0% Seller Fee (USD)',
+    sourceName: 'depophelp.zendesk.com',
+    region: 'US / UK 0% Seller Fee (USD / GBP)',
     monthly: '$0/mo subscription',
-    fulfillment: '0% selling fee in US/UK; 3.3% + $0.45 Depop Payments processing applies',
+    fulfillment: '0% selling fee in US/UK; 3.3% + $0.45 (US) or 2.9% + £0.30 (UK) processing; 12% optional Boosted Listings',
   },
   mercari: {
     sourceUrl: 'https://www.mercari.com/us/help_center/article/169/',
@@ -897,20 +897,98 @@ function buildPlatformPage(p) {
     fulfillment: 'Self-fulfilled shipping cost entered in inputs',
   };
 
+  const defaultCat = p.categories.find((c) => c.id === p.defaults.category) || p.categories[0];
+  const initCurrency = (defaultCat && defaultCat.currency) || '$';
+  const initRegionLabel = (defaultCat && defaultCat.regionLabel) || verify.region;
+  const hasMultiCurrency = p.categories.some((c) => c.currency && c.currency !== '$');
+
+  const SEMANTIC_GUIDES = {
+    poshmark: [
+      { href: '/depop-fee-calculator/', label: 'Depop Fee Calculator (0% US/UK selling fee)' },
+      { href: '/ebay-fee-calculator/', label: 'eBay Fee Calculator (13.6% final value)' },
+      { href: '/mercari-fee-calculator/', label: 'Mercari Fee Calculator (10% flat seller fee)' },
+      { href: '/ebay-vs-poshmark-vs-depop-fees/', label: 'Compare eBay vs Poshmark vs Depop Fees' },
+    ],
+    depop: [
+      { href: '/vinted-fee-calculator/', label: 'Vinted Fee Calculator (0% seller fee)' },
+      { href: '/grailed-fee-calculator/', label: 'Grailed Fee Calculator (9% + processing)' },
+      { href: '/poshmark-fee-calculator/', label: 'Poshmark Fee Calculator ($2.95 or 20%)' },
+      { href: '/ebay-vs-poshmark-vs-depop-fees/', label: 'Compare eBay vs Poshmark vs Depop Fees' },
+    ],
+    tiktok: [
+      { href: '/tiktok-shop-vs-etsy-fees/', label: 'Compare TikTok Shop vs Etsy Fees' },
+      { href: '/etsy-fee-calculator/', label: 'Etsy Fee Calculator (6.5% + processing)' },
+      { href: '/shopify-fee-calculator/', label: 'Shopify Fee Calculator (2.9% + $0.30)' },
+      { href: '/amazon-fba-fee-calculator/', label: 'Amazon FBA Fee Calculator' },
+    ],
+    paypal: [
+      { href: '/stripe-vs-paypal-fees/', label: 'Compare Stripe vs PayPal Fees' },
+      { href: '/stripe-fee-calculator/', label: 'Stripe Fee Calculator (2.9% + $0.30)' },
+      { href: '/shopify-fee-calculator/', label: 'Shopify Payments Fee Calculator' },
+    ],
+    etsy: [
+      { href: '/tiktok-shop-vs-etsy-fees/', label: 'Compare TikTok Shop vs Etsy Fees' },
+      { href: '/tiktok-shop-fee-calculator/', label: 'TikTok Shop Fee Calculator' },
+      { href: '/shopify-fee-calculator/', label: 'Shopify Fee Calculator' },
+    ],
+    stripe: [
+      { href: '/stripe-vs-paypal-fees/', label: 'Compare Stripe vs PayPal Fees' },
+      { href: '/paypal-fee-calculator/', label: 'PayPal Fee & Invoice Calculator' },
+      { href: '/shopify-fee-calculator/', label: 'Shopify Fee Calculator' },
+    ],
+    ebay: [
+      { href: '/ebay-vs-poshmark-vs-depop-fees/', label: 'Compare eBay vs Poshmark vs Depop Fees' },
+      { href: '/poshmark-fee-calculator/', label: 'Poshmark Fee Calculator' },
+      { href: '/depop-fee-calculator/', label: 'Depop Fee Calculator' },
+    ],
+  };
+
+  const semanticLinks = SEMANTIC_GUIDES[p.id] || [];
+  const semanticSectionHtml = semanticLinks.length
+    ? `<div class="semantic-links-wrap">
+        <div class="semantic-links-label">Recommended Comparisons &amp; Similar Platforms</div>
+        <div class="semantic-links-grid">
+          ${semanticLinks.map((l) => `<a class="semantic-link-chip" href="${l.href}">${escapeHtml(l.label)} →</a>`).join('')}
+          <a class="semantic-link-chip semantic-link-home" href="/">Compare all 16 selling platforms →</a>
+        </div>
+      </div>`
+    : '';
+
+  const stepsHtml = Array.isArray(p.howToSteps) && p.howToSteps.length
+    ? `<section class="content-section steps-section">
+        <h2>How to Calculate Your ${escapeHtml(p.shortName)} Profit</h2>
+        <div class="steps-grid">
+          ${p.howToSteps
+            .map(
+              (st, idx) => `
+            <div class="step-card">
+              <span class="step-num">Step ${idx + 1}</span>
+              <h3>${escapeHtml(st.title)}</h3>
+              <p>${escapeHtml(st.desc)}</p>
+            </div>`
+            )
+            .join('')}
+        </div>
+      </section>`
+    : '';
+
   const bodyHtml = `
     <div class="dash-top">
-      <h1>${escapeHtml(p.h1)}</h1>
+      <div class="dash-top-main">
+        <h1>${escapeHtml(p.h1)}</h1>
+        ${p.heroLead ? `<p class="page-lead">${escapeHtml(p.heroLead)}</p>` : ''}
+      </div>
       <a href="/" class="cta-black">← Compare all 16</a>
     </div>
 
     <div class="toolbar-row">
       <div class="chip-group">
-        <button type="button" class="soft-chip preset-chip" data-price="19.99">$19.99</button>
-        <button type="button" class="soft-chip preset-chip" data-price="34.99">$34.99</button>
-        <button type="button" class="soft-chip preset-chip" data-price="59.99">$59.99</button>
-        <button type="button" class="soft-chip preset-chip" data-price="99.99">$99.99</button>
+        <button type="button" class="soft-chip preset-chip" data-price="19.99">${initCurrency}19.99</button>
+        <button type="button" class="soft-chip preset-chip" data-price="34.99">${initCurrency}34.99</button>
+        <button type="button" class="soft-chip preset-chip" data-price="59.99">${initCurrency}59.99</button>
+        <button type="button" class="soft-chip preset-chip" data-price="99.99">${initCurrency}99.99</button>
       </div>
-      <span class="toolbar-hint">${escapeHtml(p.shortName)} · ${escapeHtml(verify.region)} · Verified Dec ${SITE.year}</span>
+      <span class="toolbar-hint" id="calc-toolbar-hint" data-default-region="${escapeHtml(verify.region)}">${escapeHtml(p.shortName)} · ${escapeHtml(initRegionLabel)} · Verified Dec ${SITE.year}</span>
     </div>
 
     <div class="sync-banner" id="sync-banner" hidden>
@@ -966,7 +1044,7 @@ function buildPlatformPage(p) {
 
           <div class="trust-box">
             <div class="trust-head">
-              <span class="trust-check">✓ Based on official ${escapeHtml(p.shortName)} ${escapeHtml(verify.region)} fee schedule</span>
+              <span class="trust-check" id="trust-check-text">✓ Based on official ${escapeHtml(p.shortName)} ${escapeHtml(initRegionLabel)} fee schedule</span>
               <span class="trust-date">Last verified: Dec ${SITE.year}</span>
             </div>
             <div class="trust-links">
@@ -975,7 +1053,7 @@ function buildPlatformPage(p) {
             <details class="trust-details">
               <summary>Calculation methodology &amp; assumptions</summary>
               <ul>
-                <li><strong>Region &amp; Currency:</strong> ${escapeHtml(verify.region)} · 2026 published rates</li>
+                <li><strong>Region &amp; Currency:</strong> <span id="trust-region-val">${escapeHtml(initRegionLabel)} · 2026 published rates</span></li>
                 <li><strong>Monthly Subscriptions:</strong> ${escapeHtml(verify.monthly)}</li>
                 <li><strong>Fulfillment &amp; Shipping:</strong> ${escapeHtml(verify.fulfillment)}</li>
                 <li><strong>Ads / Marketing Cost:</strong> Separated from Platform Fees so pure platform take-rate is never distorted</li>
@@ -1000,8 +1078,12 @@ function buildPlatformPage(p) {
           </div>
 
           <div class="field">
-            <label for="category">Fee Tier / Category</label>
+            <div class="field-label-row">
+              <label for="category">${hasMultiCurrency || p.showRegionBanner ? 'Selling Region &amp; Fee Tier' : 'Fee Tier / Category'}</label>
+              ${hasMultiCurrency || p.showRegionBanner ? `<span class="region-currency-pill" id="region-currency-pill">${escapeHtml(initRegionLabel)} · ${escapeHtml(initCurrency)}</span>` : ''}
+            </div>
             <select id="category">${categoryOptions}</select>
+            ${p.showRegionBanner ? '<small>Switching between US and UK automatically updates Depop processing fees and currency symbols ($ / £).</small>' : ''}
           </div>
 
           <div class="grid-2">
@@ -1076,6 +1158,8 @@ function buildPlatformPage(p) {
 
     ${renderPartnerCards(p.id)}
 
+    ${stepsHtml}
+
     <section class="content-section">
       <h2>${escapeHtml(p.shortName)} ${SITE.year} Fee Schedule Overview</h2>
       <table class="fee-table">
@@ -1093,6 +1177,7 @@ function buildPlatformPage(p) {
 
     <section class="content-section">
       <h2>More Free Seller Calculators</h2>
+      ${semanticSectionHtml}
       <div class="related-links">${related}</div>
     </section>
 
@@ -1107,6 +1192,14 @@ function buildPlatformPage(p) {
       applicationCategory: 'FinanceApplication',
       operatingSystem: 'All',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'All 16 Calculators', item: `${SITE.domain}/` },
+        { '@type': 'ListItem', position: 2, name: p.h1, item: `${SITE.domain}/${p.slug}/` },
+      ],
     },
     {
       '@context': 'https://schema.org',
@@ -1254,6 +1347,9 @@ function buildComparisonPage(c) {
     <section class="content-section">
       <h2>More ${SITE.year} Platform Comparisons</h2>
       <div class="compare-links-grid">${otherComparisons}</div>
+      <div style="margin-top:16px">
+        <a href="/" class="semantic-link-chip semantic-link-home">← Compare all 16 selling platforms</a>
+      </div>
     </section>
 
     <script id="compare-config" type="application/json">${JSON.stringify({ platformIds: c.platformIds })}</script>`;
@@ -1267,6 +1363,14 @@ function buildComparisonPage(c) {
       applicationCategory: 'FinanceApplication',
       operatingSystem: 'All',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'All 16 Calculators', item: `${SITE.domain}/` },
+        { '@type': 'ListItem', position: 2, name: c.h1, item: `${SITE.domain}/${c.slug}/` },
+      ],
     },
     {
       '@context': 'https://schema.org',

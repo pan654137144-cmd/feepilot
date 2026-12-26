@@ -73,6 +73,12 @@
 
   trackPilot('page_view', true);
 
+  // Center active mobile nav pill cleanly if clipped inside horizontal scroll bar
+  const activeNavPill = document.querySelector('.nav-pills a.active');
+  if (activeNavPill && typeof activeNavPill.scrollIntoView === 'function') {
+    activeNavPill.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'auto' });
+  }
+
   // ==========================================
   // SILKY SCROLL-TRIGGERED REVEAL ENGINE
   // (Homepage + 16 Calculator Pages + 5 Comparison Pages)
@@ -293,7 +299,12 @@
   const animDelays = new WeakMap();
   function animateNumber(el, target, formatter, duration = 420) {
     if (!el) return;
-    if (prefersReducedMotion || !Number.isFinite(target)) {
+    const prevRaf = animTimers.get(el);
+    if (prevRaf) cancelAnimationFrame(prevRaf);
+    const prevDelay = animDelays.get(el);
+    if (prevDelay) clearTimeout(prevDelay);
+
+    if (prefersReducedMotion || duration <= 0 || !Number.isFinite(target)) {
       el.textContent = formatter(target);
       el.dataset.animVal = String(target);
       return;
@@ -306,15 +317,12 @@
       el.dataset.animVal = String(target);
       return;
     }
-    const prevRaf = animTimers.get(el);
-    if (prevRaf) cancelAnimationFrame(prevRaf);
-    const prevDelay = animDelays.get(el);
-    if (prevDelay) clearTimeout(prevDelay);
 
     const cardHost = !hasPrev ? el.closest('[data-reveal-delay]') : null;
     const startDelay = cardHost ? parseInt(cardHost.dataset.revealDelay || '0', 10) + 120 : 0;
 
     const beginRoll = () => {
+      el.textContent = formatter(prev);
       const start = performance.now();
       const step = (now) => {
         const t = Math.min(1, (now - start) / runDuration);
@@ -1228,8 +1236,22 @@
     return platform.categories.find((c) => c.id === id) || platform.categories[0];
   }
 
+  function getCategoryCurrency(cat) {
+    return (cat && cat.currency) || '$';
+  }
+
+  function getCategoryCurrencyCode(cat) {
+    return (cat && cat.currencyCode) || 'USD';
+  }
+
+  function formatWithSym(val, sym) {
+    const sign = val < 0 ? '-' : '';
+    return `${sign}${sym}${fmtNum(val)}`;
+  }
+
   function computeFees(salePrice, shippingCharged, extraPct, cat) {
     const gross = salePrice + shippingCharged;
+    const sym = getCategoryCurrency(cat);
     const platformLines = [];
     const optionalLines = [];
 
@@ -1243,10 +1265,10 @@
       const transaction = gross * 0.065;
       const processing = gross * cat.rate + (cat.fixed || 0.25);
       const offsite = gross * (extraPct / 100);
-      platformLines.push({ label: 'Listing Fee', amount: listing });
+      platformLines.push({ label: sym === '$' ? 'Listing Fee' : 'Listing Fee ($0.20 USD eq.)', amount: listing });
       platformLines.push({ label: 'Transaction Fee (6.5%)', amount: transaction });
       platformLines.push({
-        label: `Payment Processing (${(cat.rate * 100).toFixed(1)}% + $${(cat.fixed || 0.25).toFixed(2)})`,
+        label: `Payment Processing (${(cat.rate * 100).toFixed(1)}% + ${sym}${(cat.fixed || 0.25).toFixed(2)})`,
         amount: processing,
       });
       if (offsite > 0) optionalLines.push({ label: `Offsite Ads (${extraPct}%)`, amount: offsite });
@@ -1262,12 +1284,13 @@
       const procRate = cat.id === 'other' ? 0.033 : cat.rate;
       const processing = gross * procRate + (cat.fixed || 0.45);
       const boost = gross * (extraPct / 100);
-      platformLines.push({ label: selling > 0 ? 'Selling Fee (10%)' : 'Selling Fee (US/UK)', amount: selling });
+      const regionTag = cat.id === 'uk' ? 'UK' : cat.id === 'us' ? 'US' : 'Other';
+      platformLines.push({ label: selling > 0 ? 'Selling Fee (10%)' : `Selling Fee (0% · ${regionTag})`, amount: selling });
       platformLines.push({
-        label: `Payment Processing (${(procRate * 100).toFixed(1)}% + $${(cat.fixed || 0.45).toFixed(2)})`,
+        label: `Depop Payments (${(procRate * 100).toFixed(1)}% + ${sym}${(cat.fixed || 0.45).toFixed(2)})`,
         amount: processing,
       });
-      if (boost > 0) optionalLines.push({ label: `Boosted Listing Ad (${extraPct}%)`, amount: boost });
+      if (boost > 0) optionalLines.push({ label: `Boosted Listing Fee (${extraPct}%)`, amount: boost });
     } else if (platform.id === 'whatnot') {
       const commission = salePrice * cat.rate;
       const processing = gross * (cat.procRate || 0.029) + (cat.fixed || 0.3);
@@ -1291,7 +1314,7 @@
       const comm = salePrice > 0 ? (salePrice < threshold ? (cat.flatUnder15 || 2.95) : salePrice * cat.rate) : 0;
       const extra = gross * (extraPct / 100);
       platformLines.push({
-        label: salePrice < threshold ? `Flat Commission (< $${threshold})` : `Poshmark Commission (20%)`,
+        label: salePrice < threshold ? `Flat Commission (< ${sym}${threshold})` : `Poshmark Commission (20%)`,
         amount: comm,
       });
       if (extra > 0) optionalLines.push({ label: `Promoted / Offer Buffer (${extraPct}%)`, amount: extra });
@@ -1324,7 +1347,7 @@
       if (cat.cap && baseFee > cat.cap) baseFee = cat.cap;
       const intl = gross * (extraPct / 100);
       platformLines.push({
-        label: `Stripe Fee (${(cat.rate * 100).toFixed(1)}%${cat.fixed ? ` + $${cat.fixed.toFixed(2)}` : ''})`,
+        label: `Stripe Fee (${(cat.rate * 100).toFixed(1)}%${cat.fixed ? ` + ${sym}${cat.fixed.toFixed(2)}` : ''})`,
         amount: baseFee,
       });
       if (intl > 0) optionalLines.push({ label: `International / FX Fee (${extraPct}%)`, amount: intl });
@@ -1384,7 +1407,8 @@
   const syncBannerMsg = document.getElementById('sync-banner-msg');
   const syncApplyAds = document.getElementById('sync-apply-ads');
   const syncResetBtn = document.getElementById('sync-reset-btn');
-  const sharedOrder = readSharedOrder();
+  const initCat = getSelectedCategory();
+  const sharedOrder = getCategoryCurrency(initCat) === '$' ? readSharedOrder() : null;
 
   if (sharedOrder) {
     salePriceEl.value = sharedOrder.price;
@@ -1431,6 +1455,39 @@
   }
 
   let lastSummary = '';
+  let lastCurrencySym = '';
+  const toolbarHintEl = document.getElementById('calc-toolbar-hint');
+  const regionCurrencyPillEl = document.getElementById('region-currency-pill');
+  const trustCheckTextEl = document.getElementById('trust-check-text');
+  const trustRegionValEl = document.getElementById('trust-region-val');
+  const defaultToolbarRegion = toolbarHintEl ? toolbarHintEl.dataset.defaultRegion || 'US (USD)' : 'US (USD)';
+
+  function syncCurrencyUi(cat) {
+    const sym = getCategoryCurrency(cat);
+    const code = getCategoryCurrencyCode(cat);
+    const regionLabel = (cat && cat.regionLabel) || defaultToolbarRegion;
+
+    document.querySelectorAll('.calc-inputs-card .input-prefix').forEach((el) => {
+      el.textContent = sym;
+    });
+    document.querySelectorAll('.preset-chip').forEach((btn) => {
+      const price = btn.getAttribute('data-price');
+      if (price) btn.textContent = `${sym}${price}`;
+    });
+    if (toolbarHintEl) {
+      toolbarHintEl.textContent = `${platform.shortName} · ${regionLabel} · Verified Dec 2026`;
+    }
+    if (regionCurrencyPillEl) {
+      regionCurrencyPillEl.textContent = `${regionLabel} · ${sym}`;
+    }
+    if (trustCheckTextEl) {
+      trustCheckTextEl.textContent = `✓ Based on official ${platform.shortName} ${regionLabel} fee schedule`;
+    }
+    if (trustRegionValEl) {
+      trustRegionValEl.textContent = `${regionLabel} · 2026 published rates`;
+    }
+    return { sym, code, regionLabel };
+  }
 
   function recalculate(persistShared = false) {
     const salePrice = num(salePriceEl);
@@ -1439,8 +1496,12 @@
     const shippingCost = num(shippingCostEl);
     const extraPct = num(extraPercentEl);
     const cat = getSelectedCategory();
+    const { sym, code, regionLabel } = syncCurrencyUi(cat);
+    const fmtCur = (v) => formatWithSym(v, sym);
+    const currencyChanged = Boolean(lastCurrencySym) && lastCurrencySym !== sym;
+    lastCurrencySym = sym;
 
-    if (persistShared) {
+    if (persistShared && sym === '$') {
       const prev = readSharedOrder();
       writeSharedOrder({
         price: salePrice,
@@ -1469,21 +1530,21 @@
 
     if (gaugeValEl) {
       const cCurr = gaugeValEl.previousElementSibling;
-      if (cCurr && cCurr.classList.contains('currency')) cCurr.textContent = netProfit < 0 ? '-$' : '$';
-      animateNumber(gaugeValEl, Math.abs(netProfit), fmtNum, 340);
+      if (cCurr && cCurr.classList.contains('currency')) cCurr.textContent = netProfit < 0 ? `-${sym}` : sym;
+      animateNumber(gaugeValEl, Math.abs(netProfit), fmtNum, currencyChanged ? 0 : 340);
     }
-    animateNumber(marginEl, margin, (v) => `${v.toFixed(1)}%`, 320);
-    if (totalCost > 0) animateNumber(roiEl, roi, (v) => `${v.toFixed(0)}%`, 320);
+    animateNumber(marginEl, margin, (v) => `${v.toFixed(1)}%`, currencyChanged ? 0 : 320);
+    if (totalCost > 0) animateNumber(roiEl, roi, (v) => `${v.toFixed(0)}%`, currencyChanged ? 0 : 320);
     else {
       roiEl.textContent = '—';
       delete roiEl.dataset.animVal;
     }
     // KPI shows pure Platform Fees (strictly separated from ad/marketing spend)
-    animateNumber(totalFeesKpiEl, platformFees, fmt, 320);
+    animateNumber(totalFeesKpiEl, platformFees, fmtCur, currencyChanged ? 0 : 320);
 
     const mspVal = document.getElementById('msp-val');
     const mspMargin = document.getElementById('msp-margin');
-    if (mspVal) mspVal.textContent = fmt(netProfit);
+    if (mspVal) mspVal.textContent = fmtCur(netProfit);
     if (mspMargin) mspMargin.textContent = `${margin.toFixed(1)}%`;
 
     updateArcGauge(
@@ -1508,25 +1569,25 @@
     rows.forEach((r) => {
       const li = document.createElement('li');
       if (r.cls) li.className = r.cls;
-      li.innerHTML = `<span>${r.label}</span><span>${fmt(r.amount)}</span>`;
+      li.innerHTML = `<span>${r.label}</span><span>${fmtCur(r.amount)}</span>`;
       breakdownList.appendChild(li);
     });
 
     const targetVal = parseFloat(targetProfitEl.value);
     if (Number.isFinite(targetVal) && targetVal > 0) {
       const reqPrice = solveTargetPrice(targetVal, shippingCharged, itemCost, shippingCost, extraPct, cat);
-      reverseResultEl.textContent = `List at ${fmt(reqPrice)} to net ${fmt(targetVal)}`;
+      reverseResultEl.textContent = `List at ${fmtCur(reqPrice)} to net ${fmtCur(targetVal)}`;
     } else {
       reverseResultEl.textContent = 'Enter a desired profit';
     }
 
     lastSummary =
-      `${platform.shortName} Fee Summary (US 2026):\n` +
-      `Sale Price: ${fmt(salePrice)} | Gross: ${fmt(gross)}\n` +
-      `Platform Fees: ${fmt(platformFees)}` +
-      (optionalFees > 0 ? ` | Optional Ads/Promo: ${fmt(optionalFees)}` : '') +
-      ` | Item & Ship: ${fmt(totalCost)}\n` +
-      `Est. Net Profit: ${fmt(netProfit)} (${margin.toFixed(1)}% margin)`;
+      `${platform.shortName} Fee Summary (${regionLabel} ${code} 2026):\n` +
+      `Sale Price: ${fmtCur(salePrice)} | Gross: ${fmtCur(gross)}\n` +
+      `Platform Fees: ${fmtCur(platformFees)}` +
+      (optionalFees > 0 ? ` | Optional Ads/Promo: ${fmtCur(optionalFees)}` : '') +
+      ` | Item & Ship: ${fmtCur(totalCost)}\n` +
+      `Est. Net Profit: ${fmtCur(netProfit)} (${margin.toFixed(1)}% margin)`;
   }
 
   document.querySelectorAll('.preset-chip').forEach((btn) => {
