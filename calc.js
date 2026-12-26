@@ -1,5 +1,79 @@
 (() => {
   // ==========================================
+  // PRIVACY-FIRST ANONYMOUS TELEMETRY (ZERO COOKIE)
+  // ==========================================
+  const TELEMETRY_URL = 'https://m.sellerfeepilot.com/collect';
+  const SENT_EVENTS = new Set();
+  const TRACK_TIMERS = {};
+
+  function getSessionUtm() {
+    const empty = { utm_source: '', utm_medium: '', utm_campaign: '' };
+    try {
+      const qs = new URLSearchParams(window.location.search || '');
+      const s = (qs.get('utm_source') || '').trim().slice(0, 48);
+      const m = (qs.get('utm_medium') || '').trim().slice(0, 48);
+      const c = (qs.get('utm_campaign') || '').trim().slice(0, 64);
+      if (s || m || c) {
+        const obj = { utm_source: s, utm_medium: m, utm_campaign: c };
+        sessionStorage.setItem('_pf_utm', JSON.stringify(obj));
+        return obj;
+      }
+      const cached = sessionStorage.getItem('_pf_utm');
+      if (cached) {
+        const p = JSON.parse(cached);
+        if (p && typeof p === 'object') {
+          return {
+            utm_source: p.utm_source || '',
+            utm_medium: p.utm_medium || '',
+            utm_campaign: p.utm_campaign || '',
+          };
+        }
+      }
+    } catch {}
+    return empty;
+  }
+
+  function trackPilot(eventName, once = true) {
+    if (once && SENT_EVENTS.has(eventName)) return;
+    const host = (window.location && window.location.hostname) || '';
+    const isProd = host === 'sellerfeepilot.com' || host.endsWith('.sellerfeepilot.com');
+    const isDebug = (window.location && window.location.search || '').includes('debug_telemetry=1');
+    if (!isProd && !isDebug) return;
+    if (once) SENT_EVENTS.add(eventName);
+    const utm = getSessionUtm();
+    const payload = {
+      site: 'feepilot',
+      path: (window.location && window.location.pathname) || '/',
+      event: eventName,
+      utm_source: utm.utm_source,
+      utm_medium: utm.utm_medium,
+      utm_campaign: utm.utm_campaign,
+      ref: document.referrer || '',
+    };
+    if (isDebug && !isProd) {
+      window.__pilotTelemetryLog = window.__pilotTelemetryLog || [];
+      window.__pilotTelemetryLog.push(payload);
+      return;
+    }
+    try {
+      const body = JSON.stringify(payload);
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(TELEMETRY_URL, new Blob([body], { type: 'text/plain' }));
+      } else {
+        fetch(TELEMETRY_URL, { method: 'POST', body, keepalive: true, mode: 'cors' }).catch(() => {});
+      }
+    } catch {}
+  }
+
+  function schedulePilotTrack(eventName, delayMs = 1400) {
+    if (SENT_EVENTS.has(eventName)) return;
+    clearTimeout(TRACK_TIMERS[eventName]);
+    TRACK_TIMERS[eventName] = setTimeout(() => trackPilot(eventName, true), delayMs);
+  }
+
+  trackPilot('page_view', true);
+
+  // ==========================================
   // SILKY SCROLL-TRIGGERED REVEAL ENGINE
   // (Homepage + 16 Calculator Pages + 5 Comparison Pages)
   // ==========================================
@@ -518,7 +592,10 @@
     }
 
     [cPrice, cCost, cShip].filter(Boolean).forEach((el) => {
-      el.addEventListener('input', updateCompare);
+      el.addEventListener('input', () => {
+        updateCompare();
+        schedulePilotTrack('calc_compare_used');
+      });
       el.addEventListener('focus', () => el.select());
       const row = el.closest('.account-input-row');
       if (row) {
@@ -847,6 +924,7 @@
 
       if (persist) {
         writeSharedOrder({ price, cost, ship, scope: activeScope });
+        schedulePilotTrack('calc_used');
       }
 
       const allResults = MODELS.map((m) => {
@@ -1328,6 +1406,7 @@
           syncApplyAds.hidden = true;
           syncBannerMsg.textContent = `Synced from Dashboard (${fmt(sharedOrder.price)} sale · ${fmt(sharedOrder.cost)} COGS · ${fmt(sharedOrder.ship)} ship) · Added ${defaultAds}% typical ads`;
           recalculate();
+          schedulePilotTrack('calc_used');
         });
       }
     }
@@ -1456,6 +1535,7 @@
       btn.classList.add('active');
       salePriceEl.value = btn.getAttribute('data-price');
       recalculate(true);
+      schedulePilotTrack('calc_used');
     });
   });
 
@@ -1463,8 +1543,14 @@
     .filter(Boolean)
     .forEach((el) => {
       const shouldSync = el === salePriceEl || el === itemCostEl || el === shippingCostEl;
-      el.addEventListener('input', () => recalculate(shouldSync));
-      el.addEventListener('change', () => recalculate(shouldSync));
+      el.addEventListener('input', () => {
+        recalculate(shouldSync);
+        schedulePilotTrack('calc_used');
+      });
+      el.addEventListener('change', () => {
+        recalculate(shouldSync);
+        schedulePilotTrack('calc_used');
+      });
       if (el.tagName === 'INPUT') {
         el.addEventListener('focus', () => el.select());
       }

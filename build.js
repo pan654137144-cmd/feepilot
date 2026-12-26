@@ -1321,6 +1321,7 @@ function buildStaticPages() {
           <h1>Privacy Policy</h1>
           <p>Last updated: ${SITE.year}</p>
           <p><strong>Local Processing:</strong> All fee and profit calculations on ${escapeHtml(SITE.name)} execute entirely inside your web browser.</p>
+          <p><strong>Anonymous Usage Metrics:</strong> We record aggregate page views, UTM campaign tags, and anonymous calculator interaction counts without cookies, IP storage, or any user-entered prices or costs.</p>
           <p><strong>Cookies &amp; Advertising:</strong> Third-party vendors, including Google, may use cookies to serve ads. You may opt out via <a href="https://www.google.com/settings/ads" rel="noopener noreferrer" target="_blank">Google Ads Settings</a>.</p>
         </section>`,
     })
